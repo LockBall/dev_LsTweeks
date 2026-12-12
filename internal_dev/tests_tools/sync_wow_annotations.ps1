@@ -240,7 +240,8 @@ $needsGeneration = -not $state -or
     $state.wrapperHash -ne $wrapperHash -or
     $state.blizzardResourcesCommit -ne $resourcesCommit -or
     $state.frameXmlCommit -ne $frameXmlCommit -or
-    -not (Test-Path -LiteralPath $corePath -PathType Container)
+    -not (Test-Path -LiteralPath (Join-Path $corePath 'Data/Enum.lua') -PathType Leaf) -or
+    -not (Test-Path -LiteralPath (Join-Path $corePath 'Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua') -PathType Leaf)
 
 if (-not $needsGeneration) {
     Remove-ManagedGeneratorPath -Path $generatedOut
@@ -264,20 +265,12 @@ foreach ($fileName in @("LuaEnum.lua", "CVars.lua")) {
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile (Join-Path $resourcesDirectory $fileName)
 }
 
-Write-Output "==> Generating current LuaLS annotations"
-Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "reset", "--hard", $generatorCommit) | Out-Null
-
-$generatedDocs = Join-Path $corePath "Blizzard_APIDocumentationGenerated"
-foreach ($target in @($generatedDocs, $generatedOut, $transientWow)) {
-    Remove-ManagedGeneratorPath -Path $target
-}
-New-Item -ItemType Directory -Path $generatedDocs -Force | Out-Null
-
+# Validate the junction and WSL paths before replacing generated output.
 $sourceLink = Join-Path $generatorRoot "wow-ui-source"
 if (Test-Path -LiteralPath $sourceLink) {
     $item = Get-Item -LiteralPath $sourceLink -Force
     if ($item.LinkType -ne "Junction" -or [System.IO.Path]::GetFullPath($item.Target) -ne [System.IO.Path]::GetFullPath($sourceRoot)) {
-        throw "Managed Ketho source link has an unexpected target: $sourceLink"
+        throw "Expected junction $sourceLink to point to $sourceRoot. Found type [$($item.LinkType)] and target [$($item.Target)]. Inspect the path before retrying."
     }
 }
 else {
@@ -287,6 +280,16 @@ else {
 $generatorWsl = Convert-ToWslPath -Path $generatorRoot
 $wrapperWsl = Convert-ToWslPath -Path $wrapperPath
 $resourcesWsl = Convert-ToWslPath -Path $resourcesDirectory
+
+Write-Output "==> Generating current LuaLS annotations"
+Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "reset", "--hard", $generatorCommit) | Out-Null
+
+$generatedDocs = Join-Path $corePath "Blizzard_APIDocumentationGenerated"
+foreach ($target in @($generatedDocs, $generatedOut, $transientWow)) {
+    Remove-ManagedGeneratorPath -Path $target
+}
+New-Item -ItemType Directory -Path $generatedDocs -Force | Out-Null
+
 $bashCommand = ". ~/.local/share/lstweeks-ketho/.lua/bin/activate; cd $(Quote-Bash $generatorWsl); lua $(Quote-Bash $wrapperWsl) $(Quote-Bash $product) $(Quote-Bash $Channel) $(Quote-Bash $resourcesWsl)"
 $generationOutput = @(& wsl.exe -d $WslDistribution --exec bash -lc $bashCommand 2>&1)
 if ($LASTEXITCODE -ne 0) {

@@ -2,7 +2,8 @@ param(
     [ValidateSet("Error", "Warning", "Information", "Hint")]
     [string]$CheckLevel = "Warning",
     [string[]]$Files,
-    [switch]$Changed
+    [switch]$Changed,
+    [switch]$Candidate
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,6 +12,9 @@ $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..\..\..")
 $extensionsRoot = Join-Path $env:USERPROFILE ".vscode\extensions"
 $annotationStatePath = Join-Path $repoRoot "internal_dev\tests_tools\.wow-api-source\annotation-state-live.json"
 $apiCacheRoot = Split-Path -Parent $annotationStatePath
+if ($Candidate) {
+    $annotationStatePath = Join-Path $apiCacheRoot 'candidate-live/annotation-state-live.json'
+}
 
 $luaServer = Get-ChildItem -Path $extensionsRoot -Recurse -File -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -eq "lua-language-server.exe" -and $_.FullName -match "sumneko\.lua" } |

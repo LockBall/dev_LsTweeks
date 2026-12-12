@@ -3,7 +3,8 @@ param(
     [string]$ApiName,
 
     [ValidateSet("live", "ptr")]
-    [string]$Channel = "live"
+    [string]$Channel = "live",
+    [switch]$Candidate
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,9 +29,11 @@ function Invoke-SourceSearch {
     })
 }
 
-$sourceRoot = Join-Path $PSScriptRoot ".wow-api-source\$Channel"
+$cacheRoot = Join-Path $PSScriptRoot '.wow-api-source'
+if ($Candidate) { $cacheRoot = Join-Path $cacheRoot "candidate-$Channel" }
+$sourceRoot = Join-Path $cacheRoot $Channel
 $sourceInterface = Join-Path $sourceRoot "Interface"
-$statePath = Join-Path $PSScriptRoot ".wow-api-source\sync-state-$Channel.json"
+$statePath = Join-Path $cacheRoot "sync-state-$Channel.json"
 $sourceResults = [System.Collections.Generic.List[string]]::new()
 $seenSourceResults = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 
@@ -77,7 +80,7 @@ else {
     Write-Host "Source matches: none"
 }
 
-$annotationStatePath = Join-Path $PSScriptRoot ".wow-api-source\annotation-state-$Channel.json"
+$annotationStatePath = Join-Path $cacheRoot "annotation-state-$Channel.json"
 $annotationState = if (Test-Path -LiteralPath $annotationStatePath -PathType Leaf) {
     Get-Content -LiteralPath $annotationStatePath -Raw | ConvertFrom-Json
 } else { $null }

@@ -37,6 +37,7 @@ Start here for a new coding-agent session. This file is the lead-in, not the pro
 | Public Audio Volumes behavior, names, or terminology | `LsTweeks/ADDON_GUIDE.md` `### Audio Volumes` via `doc_section.ps1` |
 | Public Settings behavior, names, or terminology | `LsTweeks/ADDON_GUIDE.md` `### Settings` via `doc_section.ps1` |
 | Full public capability overview across modules, or unclear which module a README request routes to | `LsTweeks/ADDON_GUIDE.md` `## Modules` via `doc_section.ps1`, then the matching row above |
+| Retail patch assessment or compatibility update | [Update workflow](../update_reviews/update_workflow.md) and matching patch review. The live assessment includes the session refresh. |
 | Focused active review or follow-up | Matching `ToDo/` note |
 | Raw WoW Lua error export (including a directed `ToDo/new_issue.txt`) | First run `condense_lua_errors.ps1 -Path <error-export.txt>` from `code_map.md` `## Fast Commands`; use raw locals only for follow-up |
 | Tool, LuaLS, packaging, or sandbox problem | `internal_dev/tests_tools/tools_notes.md` |
@@ -75,7 +76,7 @@ Start here for a new coding-agent session. This file is the lead-in, not the pro
 - Treat aura scanning, rendering, layout, and GUI rebuilds as budgeted work. Cache hot globals, batch noisy events, skip disabled frames early, and avoid frame churn.
 - Use modern PowerShell via `pwsh.exe` unless a command explicitly needs another shell.
 - Before the first patch-sensitive WoW API task in a session, run `sync_wow_api_reference.ps1` once for the matching channel, retain its reported client version and commit in session context, and reuse that snapshot. Rerun only when the channel/target changes, the refresh failed, or evidence indicates upstream moved; details live in `project.md` `### Ketho / LuaLS`.
-- After that refresh, investigate locally with `api_lookup.ps1` and focused `rg` searches under `.wow-api-source/<channel>/Interface`. Do not browse or query upstream again for routine follow-ups; preserve context by reporting concise findings instead of pasting broad generated/source output.
+- After that refresh, investigate locally with `api_lookup.ps1` and focused `rg` searches under the reported Interface path. For pending candidates pass `-Candidate` to lookup and LuaLS. Keep the active reference until explicit approval. Do not browse or query upstream again for routine follow-ups; preserve context by reporting concise findings instead of pasting broad generated/source output.
 - Vendored libraries under `libs/` are third-party dependencies. Do not edit them for style or type warnings unless intentionally updating the dependency.
 - Runtime-logic bugs: reproduce as a failing headless Lua test (`internal_dev/tests_tools/lua_tests/`) before fixing when the bug is testable there (timers, events, state machines, DB handling); taint/visual/event-order bugs stay in-game-only. The fix then keeps the test as permanent regression coverage.
 - Headless validation is one-pass and impact-selected: run the smallest red-to-green suite once, then only the remaining non-test checks; use all suites only when broad or uncertain impact justifies them. Commands live in `code_map.md` `## Fast Commands`; detailed selection policy lives in `tests_nfo.md` `## Workflow Integration`.

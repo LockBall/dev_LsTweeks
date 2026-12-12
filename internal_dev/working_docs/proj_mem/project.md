@@ -44,12 +44,13 @@ Shared memory for coding agents. Keep this file concise and durable: architectur
 - Durable changes: update the owning project, module, or shared-function memory for architecture, defaults, APIs, or debugging lessons.
 - Session start: read `agent_start.md` first, then `### Active Compatibility Sentinel`, offline WoW API reference status, and only `code_map.md` `## Read-In Shortcuts`; `code_map.md` owns targeted routing, validation commands, and source-outline routing.
 - Internal docs: `internal_dev/`.
-- Active working docs: `working_docs/`; project/module/function memory in `proj_mem/`, focused TODO/review notes in `ToDo/`.
+- Keep permanent [Retail patch reviews](../update_reviews/update_workflow.md) under `working_docs/update_reviews/`, durable project/module/function memory in `proj_mem/` and active tasks in `ToDo/`.
 - Completed feature facts are consolidated into this file or the relevant module memory; do not create separate completed-feature notes unless a new active review explicitly needs temporary handoff context.
 - Before closing a resolved review finding, decide whether its cause or fix pattern can recur outside the module. Put unresolved work in a focused `ToDo/` note immediately; keep only durable generalized lessons in this file.
 - Public addon docs: markdown under LsTweeks/; repository README.md introduces development.
 - Public source credits: `LsTweeks/sources.md`. Internal research references: `research_sources.md`.
-- Active verification/checklist scratchpads use numbered section headings and letter-only item labels, so references combine cleanly as `1a`, `2b`, etc. Example: `## 1. In-Game Behavior` with items `**a**`, `**b**`.
+- Number independent checklist items sequentially. Use numbered headings and lettered subitems only when multiple main items each have related checks, so each reference such as `1a` or `2b` identifies a check within its parent section.
+- For Markdown task lists, put each label after the checkbox, as in `- [ ] **1.** Task` or `- [ ] **a** Subtask`. VS Code preview can hide automatic list numbers.
 - Tool recovery: `internal_dev/tests_tools/tools_notes.md`.
 - PowerShell/newlines/line endings/regions: `internal_dev/tests_tools/powershell.md`.
 - Validation commands: `code_map.md` `## Fast Commands`.
@@ -93,7 +94,7 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 ### Ketho / LuaLS
 - Tool ownership is intentionally separate: Gethe mirrors Blizzard's shipped UI source and generated API declarations; KethoDoc is the in-game extractor; BlizzardInterfaceResources publishes KethoDoc's runtime dumps; Ketho's `vscode-wow-api` repository owns the generator and curated Core annotations; Numy supplies supplemental FrameXML mixin/template annotations; LuaLS consumes annotations but is not an API authority.
 - LuaLS (`sumneko.lua`) consumes generated Ketho Core and Numy supplemental annotations; the Ketho Marketplace extension is not required. Gethe remains the code authority for source-first lookup and review, without making its full tree another LuaLS library. The one-time WSL toolchain setup and normal refresh commands live in `code_map.md`.
-- Refresh cadence follows `agent_start.md`: run `sync_wow_api_reference.ps1` once per session/channel before the first patch-sensitive API task. One command fast-forwards the branch-matched `wow-ui-source`, Ketho generator, and Numy FrameXML annotations, resolves the current BlizzardInterfaceResources commit, and regenerates only when an input commit changed. Retain the reported commits in session context and reuse the snapshot unless the target changes or evidence indicates upstream moved.
+- Refresh cadence follows `agent_start.md`: run `sync_wow_api_reference.ps1` once per session/channel before the first patch-sensitive API task. The [Git reference workflow](../update_reviews/update_workflow.md#accepting-a-reference) fetches the selected branch and isolates changed source or annotation inputs until explicit acceptance. Retain the reported commits in session context and reuse the snapshot unless the target changes or evidence indicates upstream moved.
 - Provenance is a chain, not a cross-product version comparison: Gethe owns the shipped Blizzard API declarations and FrameXML implementation; KethoDoc extracts runtime resources; BlizzardInterfaceResources publishes those dumps; Ketho's generator converts the current source/resources into LuaLS Core annotations; Numy owns supplemental FrameXML annotations. Receipts record every exact input commit. The Marketplace extension is only an optional editor-delivery layer and its package version must not be compared with WoW build versions.
 - A managed channel exists only when every required upstream publishes the matching channel. `live` and `ptr` currently satisfy that contract; do not make `beta` appear supported by substituting another channel's BlizzardInterfaceResources data.
 - The refreshed `wow-ui-source` checkout remains the primary patch-current code reference. Generated annotations provide types/signatures and diagnostics; they do not override source or in-game evidence for taint, Secret Values, combat, and undocumented behavior.
@@ -103,7 +104,7 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 - Preferred shell helper: Ketho/LuaLS helper in `code_map.md`.
 - Generated annotation roots live under ignored `.wow-api-source/ketho-<channel>/Annotations/Core` and `.wow-api-source/framexml-annotations-<channel>/Annotations`; use `.wow-api-source/<channel>/Interface` for authoritative source lookup rather than indexing it again in LuaLS or retaining a duplicated source-mixed annotation tree. Never hand-edit managed cache contents.
 - Use `api_lookup.ps1` for one current-source-first lookup plus its exact generated annotation block. Cross-check implementation call sites before changing code.
-- Work local-first after a successful channel refresh: use the receipt, `api_lookup.ps1`, and `rg` against `.wow-api-source/<channel>/Interface`. Do not browse GitHub, query remote branches, rerun the refresh, or reload broad source files for routine follow-up questions. Contact upstream only when the cache/receipt is missing, the channel changes, the prior refresh failed, or concrete evidence indicates the snapshot is stale or incomplete.
+- Work local-first after a successful channel refresh: use the matching receipt, `api_lookup.ps1` and `rg`. For a pending candidate add `-Candidate` and search `.wow-api-source/candidate-<channel>/<channel>/Interface`. Do not browse GitHub, query remote branches, rerun the refresh, or reload broad source files for routine follow-up questions. Contact upstream only when the cache/receipt is missing, the channel changes, the prior refresh failed, or concrete evidence indicates the snapshot is stale or incomplete.
 
 
 ### Packaging / Release
@@ -123,8 +124,8 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 ## Project Overview
 ### Active Compatibility Sentinel
 - `LsTweeks.toc` declares Retail through 12.1.7 (120107) and retains earlier interfaces. Live review target 12.1.7.71423 uses Blizzard source `ff5f9e75`.
-- [Retail review and pending in-game checks](../ToDo/wow_12_1_7_compatibility.md) cover the changes since `15881d52`. Static and headless checks cannot establish taint safety.
-- ChatCopySghetti is new in 00.24.00; manual export awaits in-game acceptance in `../ToDo/new_chat_copy.md`.
+- [Retail review and pending in-game checks](../update_reviews/wow_12_1_7.md) cover the changes since `15881d52`. Static and headless checks cannot establish taint safety.
+- ChatCopySghetti is new in 00.24.00; manual export awaits [in-game acceptance](../ToDo/retail_acceptance.md#2-chatcopysghetti).
 - Active API boundary: retail 12.x Secret Values affect Aura, tooltip, player-health, and Objective Tracker paths; never assume a value is readable from combat state or API provenance alone.
 - Managed Auras: WoW 12.1 migrated displays use Blizzard `AuraContainer`/`AuraButton` native bindings; detailed contracts remain in `### Key WoW APIs And Lessons`, `modules/aura_frames.md`, and `functions/tooltip.md`.
 - Treat compatibility notes as current hypotheses, not authority. Before changing a named high-risk path, read `### Key WoW APIs And Lessons` plus its matching module/function memory. Verify patch-sensitive claims against the refreshed Blizzard-generated docs/FrameXML and available in-game evidence; use generated annotations for types and signatures.
@@ -140,6 +141,8 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 
 
 ### File Map
+Follow the [three ownership boundaries](../../../README.md#repository-layout). Maintain reusable implementations and their regression tests in `dev_foundation`. Adopt reviewed copies locally so development works independently. Keep LsTweeks-specific configuration and tests in this workspace. Only foundation discovery needs access to the separate checkout. Keep downloaded API data, generated annotations and development tools outside the installable addon.
+
 The repository is `dev_LsTweeks`; the installable addon is its inner `LsTweeks/` directory. Unless explicitly repository-relative (commands, `internal_dev/`, or configuration), runtime paths such as `modules/`, `functions/`, `media/`, `libs/`, and `LsTweeks.toc` in feature memory are relative to the addon root. Existing incident archives retain historical paths.
 
 Repository layout:

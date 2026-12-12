@@ -22,6 +22,8 @@ Tools in this folder build the public CurseForge/manual release zip.
 
 
 ## Release Routine
+The retained 00.24.00 ZIP predates the completed as-run requirement. For its first replacement, complete the working checklist through the pre-packaging checks and preserve the old ZIP unchanged. See the [checklist lifecycle](public_release.md#as-run-record-lifecycle).
+
 The checklist starts with Version and Requirements Review (1), followed by Licensing (2), Project Specific (3), Blizzard (4), Curseforge (5), and Post-Packaging Verification (6). Tests use decimal subnumbers such as 1.1, 2.1, and 3.1. Complete categories 1–5 before generating the ZIP; then perform Generated ZIP tests and make the final record-only update before distribution.
 
 
@@ -59,7 +61,7 @@ Output:
 releases/<toc-name>-<version>.zip
 ```
 
-The releases/ directory contains Git-tracked public release zips: the current finished zip and previous_versions/ for earlier packages. Commit the verified current zip, any previous-version moves, and the root README Downloads version/link together. Remove the empty-history wording in README once a previous version exists. Per-run package staging lives under ignored internal_dev/scratch/package-<run-id>/ and is removed on success or failure unless KeepStage is explicitly requested. The builder verifies a staged candidate before replacing that version's zip. Failed verification preserves the previous usable zip. After a verified new version is published, other addon-version zips move into previous_versions/ unchanged; conflicting archive filenames fail preflight. Same-version rebuilds replace that version without retaining another copy. Build logs are not retained automatically.
+The releases/ directory contains Git-tracked public release zips: the current finished zip and previous_versions/ for earlier packages. Commit the verified current zip, any previous-version moves, and the download link in LsTweeks/ADDON_GUIDE.md together. Remove the empty-history wording in the addon guide once a previous version exists. Per-run package staging lives under ignored internal_dev/scratch/package-<run-id>/ and is removed on success or failure unless KeepStage is explicitly requested. The builder verifies a staged candidate before replacing that version's zip. Failed verification preserves the previous usable zip. After a verified new version is published, other addon-version zips move into previous_versions/ unchanged; conflicting archive filenames fail preflight. Same-version rebuilds replace that version without retaining another copy. Build logs are not retained automatically.
 
 Retain only artifacts with a current purpose. During a risky migration, one known-good rollback and conclusions recorded in the existing review notes are normally enough. Keep a standalone hash manifest only while an active comparison requires it. Successful scratch logs, duplicate Git snapshots, and repaired-environment backups can be removed after verifying recovery/evidence needs are covered. Keep failing-case diagnostics only while needed to resolve the issue. Keep any genuinely needed private recovery material in a deliberately chosen ignored location, with a reason and retirement condition. No permanent artifact directory is required. Disposable regression fixtures use unique per-run directories under ignored internal_dev/scratch/ and remove them on completion.
 

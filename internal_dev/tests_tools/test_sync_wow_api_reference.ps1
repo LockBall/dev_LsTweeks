@@ -140,7 +140,8 @@ try {
     $futurePtrOrigin = New-TestOrigin -Name "future-ptr" -Channel "ptr" -Version "13.0.0.70002"
     $futurePtrCache = Join-Path $testRoot "cache-future-ptr"
     $mismatch = Invoke-TestSync -Channel "ptr" -Origin $futurePtrOrigin -Cache $futurePtrCache -Toc $toc120100 -ExpectedExitCode 1
-    Assert-Contains -Text $mismatch -Pattern "is not declared in LsTweeks\.toc" -Label "interface mismatch"
+    Assert-Contains -Text $mismatch -Pattern "is not declared in" -Label "interface mismatch"
+    Assert-Contains -Text $mismatch -Pattern "retail\.toc" -Label "configured fixture TOC"
     $allowed = Invoke-TestSync -Channel "ptr" -Origin $futurePtrOrigin -Cache $futurePtrCache -Toc $toc120100 -ExtraArguments @("-AllowInterfaceMismatch")
     Assert-Contains -Text $allowed -Pattern "MISMATCH" -Label "allowed interface mismatch"
     Pass "interface mismatch fails unless explicitly allowed"
