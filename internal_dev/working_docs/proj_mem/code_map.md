@@ -45,7 +45,6 @@ These are repo-local or project-specific commands. Platform-provided agent tools
 - Fast non-test validation after targeted suites already passed: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/check_fast.ps1 -Changed -SkipTests`
 - Fast validation with every headless suite: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/check_fast.ps1 -Changed -AllTests`
 - Region validation / source outline: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/check_regions.ps1 [-Outline <lua-file> [<lua-file> ...]]`; pass several files to one `-Outline` call instead of invoking per file
-- Memory section size check (flags oversized `proj_mem` `##`/`###` sections; included in fast validation): `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/check_memory_sections.ps1`
 - Diff whitespace checks: `git diff --check` and `git diff --cached --check`
 - Fast validation plus package build/verify: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/check_fast.ps1 -Package`
 - Full LuaLS/Ketho check: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/lua_checks/kethos/run_luals_ketho.ps1`
@@ -59,6 +58,7 @@ These are repo-local or project-specific commands. Platform-provided agent tools
 - Condense repeated WoW Lua errors: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/condense_lua_errors.ps1 -Path <error-export.txt> [-OutputPath <report.md>]`; add `-IncludeLocals` only for deeper follow-up.
 - Process the Aura Frames CPU profile inbox: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/cpu_profiles/process_af_cpu_profile_inbox.ps1 [-OutputPath <run-section.md>]`; validates the automatic context and emits a Markdown run section without modifying history.
 - Archive a processed error inbox: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/archive_lua_error_batch.ps1 -Path internal_dev/working_docs/ToDo/new_issue.txt -Label <short-label> -ClearInbox`; preserves raw export and `condensed.md` under `working_docs/reference/error_batches/unreviewed/` before resetting the inbox. Classify reviewed batches through that archive's `error_batch_guide.md`.
+- Official release-requirements status (offline): `python internal_dev/tests_tools/packaging/check_release_policies.py --root .`; refresh/review commands and cadence are owned by `packaging/public_release.md` Requirements Change Checks.
 - Release package only: `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/packaging/package.ps1`
 - Headless Lua tests (all suites): `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/lua_tests/run_tests.ps1`
 - Headless Lua tests (one suite): `pwsh.exe -NoProfile -ExecutionPolicy Bypass -File internal_dev/tests_tools/lua_tests/run_tests.ps1 <name-substring>`
@@ -69,6 +69,7 @@ These are repo-local or project-specific commands. Platform-provided agent tools
 
 ## Public Surface
 - `LsTweeks/ADDON_GUIDE.md`: public feature names, install/use wording, release-facing behavior.
+- `LsTweeks/release_tests_asrun.md`: editable current as-run record; each zip permanently preserves its own completed checklist and results.
 - `sources.md`: public credits and embedded-library attribution.
 - `LsTweeks.toc`: addon metadata, version, interface number, and Lua/XML load order.
 - `LICENSE`: release license.

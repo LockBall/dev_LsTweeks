@@ -6,6 +6,7 @@
 - [Asset Organization](#asset-organization)
 - [Publication Decisions](#publication-decisions)
 - [Evidence and Limits](#evidence-and-limits)
+- [Superseded Preparation Candidate](#superseded-preparation-candidate)
 
 
 ## Scope and Result
@@ -13,7 +14,7 @@ Reviewed November 4, 2026: the 153-file LsTweeks payload, all 12 top-level relea
 
 No obvious credentials, private keys, personal saved settings, unexpected executable files, or outbound telemetry/message-sending/dynamic-code-loading calls were identified in the current payload. The current release matches that screened payload byte for byte. This is a scoped screening result, not a guarantee against vulnerabilities.
 
-Screened current artifact: releases/LsTweeks-00.24.00.zip
+Originally screened November 4 artifact: releases/LsTweeks-00.24.00.zip (superseded locally by the preparation candidate below)
 SHA256: 9E83EDA1F0A88956F3DD3A64155F53EFBD7D1981F2B48D89ADDC1C5F12EFBB65
 
 
@@ -52,3 +53,19 @@ Defender was enabled; its installed signature timestamp was November 3, 2026. No
 Static checks covered selected credential patterns, sensitive filenames/paths, package contents, asset metadata, and relevant Lua APIs. They do not prove the absence of all secrets, exploitability, maliciously crafted assets, or vulnerabilities in dependencies/client parsers. Upstream dependency authenticity and Git history were not fully audited. No uploads to public scanning services, release publication/removal, or visibility changes were performed. A later authorized cleanup corrected the LICENSE heading to L's Tweeks and normalized its line endings to LF; license wording otherwise remains unchanged. The rebuilt zip matched all 153 current payload files and passed package verification and a fresh non-remediating Defender scan. Packaging stages exclusively in repository scratch and cleans normal runs on success or failure.
 
 Recheck the actual artifact after any changes; this fingerprint applies only to the file named above. The directory-junction workflow is a development installation choice, not an added capability in the public release.
+
+## Superseded Preparation Candidate
+Superseded unfinished preparation zip (no longer retained): releases/LsTweeks-00.24.00.zip
+SHA256: 79f83fb0059fcdc648325afee7292d6155fb2c7fc3338b8e21f2ada67bcc8f48
+
+All 153 files from the previously committed zip remain byte-identical. The only addition is LsTweeks/release_tests_asrun.md, containing the full master procedure snapshot, its checked hash, source/policy provenance, actual automated results, and pending acceptance. All 154 package entries match their source files. The record is not TOC-loaded. Package verification and record-version invariants passed; all 28 headless suites, full fast validation, full LuaLS with the recorded reference snapshot, packaging regression checks, and policy-checker regression tests passed. The policy receipt writer's CRLF defect was corrected in both repositories with a regression assertion.
+
+This is a preparation candidate, not a newly approved public release. Source checkpoint 0e4e803fb4e8c40f97e295e01d9db9ae952fbe4c has additional uncommitted process/tooling and release-record changes. Distribution-rights review, remaining privacy decisions, physical installation/fresh-settings/upgrade acceptance, normal gameplay, and CurseForge project/submission remain pending in the embedded record.
+
+A non-remediating Defender custom scan of the earlier preparation zip (SHA256 a0abaaa369422d7724364873cd3cc88833a8e63a52ad76adb56bc1c0fed3a285, before the requested as-run filename correction) returned exit 0 but explicitly reported the zip was skipped. This is SKIPPED, not a fresh malware pass. Relevant settings showed antivirus enabled, archive scanning enabled, no zip-extension exclusion, and no matching path exclusion; the reason for skipping was not established. No protection settings were changed. Obtain a completed scan before claiming fresh antivirus coverage. The prior screening/scan evidence above remains historical and scoped to its recorded artifact.
+
+Final zip/hash and post-seal observations are recorded here rather than inserted back into the zip, which would change its identity. Do not amend an already shipped archive to backfill later events. No upload, push, tag, or publication was performed.
+
+Workflow correction November 5: the unfinished preparation zip was superseded by restoring the exact previously committed release zip. No new release is being produced until the current as-run passes all applicable pre-packaging checks. The preparation hashes above are historical and no longer identify the local current zip. Retired setup-tool results and the redundant payload fingerprint were removed from the working as-run; valid test evidence was retained.
+
+Current retained zip is the exact earlier committed artifact; SHA256 9e83eda1f0a88956f3dd3a64155f53efbd7d1981f2b48d89addc1c5f12efbb65. The current working as-run is not yet packaged.

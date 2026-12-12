@@ -10,6 +10,7 @@
     "LICENSE",
     "ADDON_GUIDE.md",
     "CHANGELOG.md",
+    "release_tests_asrun.md",
     "sources.md",
     "<toc>"
   ],
@@ -34,4 +35,3 @@
     "The package must contain one top-level folder matching the addon-root .toc filename."
   ]
 }
-

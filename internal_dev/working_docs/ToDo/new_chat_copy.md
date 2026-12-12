@@ -1,5 +1,5 @@
 # New Chat Copy Module
-ChatCopySghetti implementation review and in-game acceptance for LsTweeks 00.24.00. Original requirements and reference findings are retained below.
+ChatCopySghetti was introduced in 00.24.00. In-game acceptance continues on 00.24.01. Original requirements and reference findings are retained below.
 
 
 ## Table of Contents
@@ -63,7 +63,7 @@ ChatCopySghetti implementation review and in-game acceptance for LsTweeks 00.24.
 
 
 ## 2. In-Game Acceptance
-- [ ] **a** Reload, confirm version 00.24.00 and `/lst status ChatCopySghetti`. Check the new sidebar page, shared controls/reset, and Settings Module Enabler at representative UI scales. Test with ChatCopyPaste disabled first to avoid overlapping buttons; compare it separately if needed.
+- [ ] **a** Reload, confirm version 00.24.01 and `/lst status ChatCopySghetti`. Check the new sidebar page, shared controls/reset, and Settings Module Enabler at representative UI scales. Test with ChatCopyPaste disabled first to avoid overlapping buttons. Compare it separately if needed.
 - [ ] **b** Copy from the main tab, another tab, an undocked tab, and a newly opened whisper window. Confirm only the chosen retained history is exported, the exact line cap, chronological order, empty history, and one combined skipped-line total, including history/output limits and unreadable lines. Combat log is deliberately unsupported.
 - [ ] **c** Confirm channel/message colors and inline item/player colors match chat inside the copy interface, including text after colored links and the next message. Paste into an external editor: long visually wrapped text, intentional multiline/blank lines, Unicode, colored messages, item/player links, textures/atlases, timestamps, and localized plural text. Compare actual LF/encoded newline behavior and bracket toggle. Report residual markup rather than adding ad hoc replacements.
 - [ ] **d** Test Select All/manual selection, Ctrl+C, scrolling a large export, Escape/Close, popup dragging, bottom-right resizing/reflow, repeated exports, reset, reload, and disable/re-enable. Confirm size/position survive close and reload, stay reachable after screen/UI-scale changes, and reset to the default centered layout. Closed/disabled exports must clear their text; no stale focus or invisible hitbox may remain.

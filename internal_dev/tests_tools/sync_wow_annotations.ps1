@@ -101,7 +101,8 @@ function Get-RemoteCommit {
 
 function Convert-ToWslPath {
     param([Parameter(Mandatory = $true)][string]$Path)
-    return @(Invoke-NativeCapture -Command "wsl.exe" -Arguments @("-d", $WslDistribution, "--", "wslpath", "-a", $Path))[0]
+    # Pass Windows backslashes directly to wslpath without shell interpretation.
+    return @(Invoke-NativeCapture -Command "wsl.exe" -Arguments @("-d", $WslDistribution, "--exec", "wslpath", "-a", $Path))[0]
 }
 
 function Quote-Bash {
@@ -287,7 +288,7 @@ $generatorWsl = Convert-ToWslPath -Path $generatorRoot
 $wrapperWsl = Convert-ToWslPath -Path $wrapperPath
 $resourcesWsl = Convert-ToWslPath -Path $resourcesDirectory
 $bashCommand = ". ~/.local/share/lstweeks-ketho/.lua/bin/activate; cd $(Quote-Bash $generatorWsl); lua $(Quote-Bash $wrapperWsl) $(Quote-Bash $product) $(Quote-Bash $Channel) $(Quote-Bash $resourcesWsl)"
-$generationOutput = @(& wsl.exe -d $WslDistribution -- bash -lc $bashCommand 2>&1)
+$generationOutput = @(& wsl.exe -d $WslDistribution --exec bash -lc $bashCommand 2>&1)
 if ($LASTEXITCODE -ne 0) {
     throw "Ketho annotation generation failed:`n$($generationOutput -join [Environment]::NewLine)"
 }

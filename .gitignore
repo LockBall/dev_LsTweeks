@@ -67,3 +67,6 @@ pkgmeta.yml
 
 # Disposable development scratch; never package or commit its contents
 /internal_dev/scratch/
+
+# Bounded official-policy text cache; reviewed hashes remain tracked
+/internal_dev/tests_tools/.release-policy-cache/

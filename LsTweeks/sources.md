@@ -31,7 +31,9 @@ Public credits, attribution, and embedded third-party library sources for L's Tw
 
 
 ## Embedded Libraries
+The addon license applies to addon-owned code. Libraries retain their upstream terms; full bundled notices are in [THIRD_PARTY_NOTICES.md](libs/THIRD_PARTY_NOTICES.md).
 ### LibStub
+- License: Public-domain dedication preserved in the source header.
 - Notes: lightweight versioning helper used by many older WoW libraries. Final, stable release.
 - Primary source: https://github.com/lua-wow/LibStub
 - Alternate source: https://www.wowace.com/projects/libstub
@@ -40,6 +42,7 @@ Public credits, attribution, and embedded third-party library sources for L's Tw
 
 
 ### CallbackHandler-1.0
+- License: BSD project; preserved authored Ace3 notice for the equivalent embedded source.
 - Notes: event/callback dispatcher used internally by LibDataBroker and other libraries.
 - Primary source: https://www.wowace.com/projects/callbackhandler
 - Alternate source: https://www.curseforge.com/wow/addons/callbackhandler
@@ -48,6 +51,7 @@ Public credits, attribution, and embedded third-party library sources for L's Tw
 
 
 ### LibDataBroker-1.1
+- Permission: All Rights Reserved; official project instructions explicitly permit hard-embedding in addons. Bundled code is unchanged apart from whitespace.
 - Notes: core LDB library for creating data objects, including the minimap button launcher.
 - Primary source: https://www.wowace.com/projects/libdatabroker-1-1
 - Alternate source: https://www.curseforge.com/wow/addons/libdatabroker-1-1
@@ -56,10 +60,11 @@ Public credits, attribution, and embedded third-party library sources for L's Tw
 
 
 ### LibDBIcon-1.0
+- License: Ace3 Style BSD; notice/conditions are included, and this is not standalone distribution.
 - Notes: handles minimap button creation, dragging, position saving, and visibility.
 - Primary source: https://www.wowace.com/projects/libdbicon-1-0
 - Alternate source: https://www.curseforge.com/wow/addons/libdbicon-1-0
-- Depends on: LibDataBroker-1.1 and LibStub
+- Depends on: LibDataBroker-1.1, CallbackHandler-1.0, and LibStub
 - Required by: LsTweeks
 
 

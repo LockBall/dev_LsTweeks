@@ -40,6 +40,52 @@ $stageRoot = Join-Path $repoRoot ('internal_dev/scratch/package-' + [guid]::NewG
 $stageAddonRoot = Join-Path $stageRoot $addonName
 $zipPath = Join-Path $outputRoot "$addonName-$version.zip"
 
+# Release packaging is the last step, after all applicable as-run checks pass.
+$recordPath = Join-Path $addonRoot 'release_tests_asrun.md'
+if (-not (Test-Path -LiteralPath $recordPath -PathType Leaf)) { throw 'Complete release_tests_asrun.md before packaging.' }
+$recordText = [IO.File]::ReadAllText($recordPath)
+if ($recordText -notmatch '(?m)^Record status: (PRE-PACKAGING COMPLETE|COMPLETE)\r?$') {
+    throw 'As-run is not ready; finish pre-packaging checks and set PRE-PACKAGING COMPLETE first.'
+}
+$seenItems = @{}
+# Only pre-packaging subgroups are required here. Publication subgroups remain
+# pending until the sealed artifact exists and are recorded externally afterward.
+foreach ($heading in @('1. Version and Requirements Review', 'Addon and asset licensing', 'Library Baseline Review', '3. Project Specific', 'Release acceptance', 'Gameplay coverage', 'Final Pre-Packaging Checks', 'Addon policy checks', 'Project metadata')) {
+    $marker = if ($heading -match '^[0-9]+\. ') { '###' } else { '####' }
+    $section = [regex]::Match($recordText, '(?ms)^' + $marker + ' ' + [regex]::Escape($heading) + '\r?\n(.*?)(?=^#{1,4} |\z)')
+    if (-not $section.Success) { throw "Missing as-run section '$heading'." }
+    $rows = @($section.Groups[1].Value -split '\r?\n' | Where-Object { $_ -match '^\|' -and $_ -notmatch '^\| Pass \|' -and $_ -notmatch '^\| ---' })
+    if (-not $rows.Count) { throw "As-run section '$heading' has no requirement rows." }
+    foreach ($row in $rows) {
+        $item = [regex]::Match($row, '^\|\s*(☐|☑)\s*\|\s*([1-9][0-9]*\.[1-9][0-9]*)\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]*)\|\s*$')
+        if (-not $item.Success) { throw "Malformed as-run requirement row in '$heading'." }
+        $id = $item.Groups[2].Value.Trim()
+        if ($seenItems.ContainsKey($id)) { throw "Duplicate as-run item: $id" }
+        $seenItems[$id] = $true
+        if ($item.Groups[1].Value -ne '☑' -or
+            [string]::IsNullOrWhiteSpace($item.Groups[3].Value) -or
+            [string]::IsNullOrWhiteSpace($item.Groups[4].Value) -or
+            [string]::IsNullOrWhiteSpace($item.Groups[5].Value)) {
+            throw "As-run item '$id' needs a checked pass, defined criteria, and an execution note; packaging refused."
+        }
+    }
+}
+
+$libraryReviewPath = Join-Path $PSScriptRoot 'library_review_baseline.json'
+if (-not (Test-Path -LiteralPath $libraryReviewPath)) { throw 'Missing accepted library baseline.' }
+$libraryReview = Get-Content -LiteralPath $libraryReviewPath -Raw | ConvertFrom-Json
+$expectedLibraries = @{}
+foreach ($entry in $libraryReview.files.PSObject.Properties) { $expectedLibraries[$entry.Name] = $entry.Value }
+$actualLibraryFiles = @(Get-ChildItem -LiteralPath (Join-Path $addonRoot 'libs') -File -Recurse)
+if ($actualLibraryFiles.Count -ne $expectedLibraries.Count) { throw 'Library inventory changed; review the affected baseline entries.' }
+foreach ($file in $actualLibraryFiles) {
+    $relative = [IO.Path]::GetRelativePath($addonRoot, $file.FullName).Replace('\', '/')
+    if (-not $expectedLibraries.ContainsKey($relative) -or
+        (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ine $expectedLibraries[$relative]) {
+        throw "Library/notice changed without an accepted baseline: $relative"
+    }
+}
+
 $policy = Get-Content -LiteralPath $policyPath -Raw | ConvertFrom-Json
 $publicRoots = @($policy.includeRoots)
 $publicFiles = @($policy.includeFiles | ForEach-Object {

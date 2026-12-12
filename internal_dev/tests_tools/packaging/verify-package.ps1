@@ -27,6 +27,7 @@ $invariantRequiredFiles = @(
     $tocFile.Name,
     "ADDON_GUIDE.md",
     "CHANGELOG.md",
+    "release_tests_asrun.md",
     "LICENSE",
     "sources.md"
 )
@@ -299,6 +300,18 @@ try {
                     $errors.Add("TOC references missing package file: $expected")
                 }
             }
+        }
+    }
+
+    # The as-run record is independently required and must describe this release.
+    $recordEntry = $zip.Entries | Where-Object { $_.FullName.Replace("/", "\") -ieq "$addonName\release_tests_asrun.md" } | Select-Object -First 1
+    if ($recordEntry -and $tocEntry) {
+        $reader = New-Object System.IO.StreamReader($recordEntry.Open())
+        try { $recordText = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        $recordVersion = [regex]::Match($recordText, '(?m)^Release version: ([^\r\n]+)')
+        $tocVersion = [regex]::Match($tocText, '(?m)^##\s*Version:\s*([^\r\n]+)')
+        if (-not $recordVersion.Success -or -not $tocVersion.Success -or $recordVersion.Groups[1].Value.Trim() -cne $tocVersion.Groups[1].Value.Trim()) {
+            $errors.Add('As-run record release version does not match the packaged TOC.')
         }
     }
 

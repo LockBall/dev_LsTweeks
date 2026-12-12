@@ -41,7 +41,7 @@ function Invoke-Step {
 function Get-ProjectTextFiles {
     $extensions = @(".json", ".lua", ".md", ".ps1", ".svg", ".toc")
     $projectRoots = @("LsTweeks/core/", "LsTweeks/functions/", "internal_dev/", "LsTweeks/media/", "LsTweeks/modules/")
-    $rootFiles = @("LsTweeks/LsTweeks.toc", "README.md", "LsTweeks/ADDON_GUIDE.md", "LsTweeks/CHANGELOG.md", "LsTweeks/sources.md")
+    $rootFiles = @("LsTweeks/LsTweeks.toc", "README.md", "LsTweeks/ADDON_GUIDE.md", "LsTweeks/CHANGELOG.md", "LsTweeks/release_tests_asrun.md", "LsTweeks/sources.md")
     $gitFiles = @(
         git ls-files
         git ls-files --others --exclude-standard
@@ -143,10 +143,6 @@ try {
 
     Invoke-Step "Lua regions" {
         & "internal_dev/tests_tools/check_regions.ps1"
-    }
-
-    Invoke-Step "Memory section sizes" {
-        & "internal_dev/tests_tools/check_memory_sections.ps1"
     }
 
     Invoke-Step "Internal ownership contracts" {

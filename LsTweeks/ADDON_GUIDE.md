@@ -1,4 +1,6 @@
 # L's Tweeks
+
+## Summary
 L's Tweeks is a modular World of Warcraft Retail UI addon for configurable player aura frames, player frame adjustments, small interface adjustments, and quieter replacement sounds.
 
 Slash command: `/lst`
@@ -7,13 +9,15 @@ Release history: [Changelog](CHANGELOG.md)
 
 
 ## Table of Contents
-- [Modules](#modules)
-  - [Aura Frames](#aura-frames)
-  - [Player Frame](#player-frame)
-  - [Objectives](#objectives)
-  - [Skyriding Vigor](#skyriding-vigor)
+- [Summary](#summary)
+- [Modules (Feature Description)](#modules-feature-description)
   - [Audio Volumes](#audio-volumes)
+  - [Aura Frames](#aura-frames)
+  - [ChatCopySghetti](#chatcopysghetti)
+  - [Objectives](#objectives)
+  - [Player Frame](#player-frame)
   - [Settings](#settings)
+  - [Skyriding Vigor](#skyriding-vigor)
 - [Installation](#installation)
 - [Use Notes](#use-notes)
 - [Embedded Libraries](#embedded-libraries)
@@ -22,23 +26,31 @@ Release history: [Changelog](CHANGELOG.md)
 - [Sources](#sources)
 
 
-## Modules
-- [Aura Frames](#aura-frames): configurable player aura frames for buffs, debuffs, and WoW Cooldown Manager groups.
-- [Player Frame](#player-frame): optional Player Frame combat-text hiding and out-of-combat fade controls.
-- [Objectives](#objectives): position, background, auto-collapse, and section-count controls for the Objective Tracker.
-- [Skyriding Vigor](#skyriding-vigor): restored compact player vigor display with adjustable style and behavior.
+## Modules (Feature Description)
 - [Audio Volumes](#audio-volumes): quieter replacement sounds and temporary channel-volume situations.
-- [Settings](#settings): minimap button, open-on-reload, and main panel transparency.
+- [Aura Frames](#aura-frames): configurable player aura frames for buffs, debuffs, and WoW Cooldown Manager groups.
 - [ChatCopySghetti](#chatcopysghetti): selected chat history export for manual copying.
+- [Objectives](#objectives): position, background, auto-collapse, and section-count controls for the Objective Tracker.
+- [Player Frame](#player-frame): optional Player Frame combat-text hiding and out-of-combat fade controls.
+- [Settings](#settings): minimap button, open-on-reload, and main panel transparency.
+- [Skyriding Vigor](#skyriding-vigor): restored compact player vigor display with adjustable style and behavior.
 
 
-### ChatCopySghetti
-- Click the two-page copy icon just outside a regular chat window's top-left corner to open its copy popup.
-- Select text in the export window and press **Ctrl+C**. **Select All** selects the full export; **Escape** or the top-right **X** dismisses it and clears the text.
-- Drag the popup to move it and drag its bottom-right grip to resize it. Size and position are remembered across reloads; module reset restores the default centered layout.
-- Use the top-left gear to open this module's settings. Configure Recent Lines, Keep Link Brackets, and Popup BG color/transparency. Copy icons follow module enablement. The copy window preserves chat colors and intentional line breaks while removing inline artwork; Ctrl+C copies the selected text.
-- The button beside the X minimizes the popup to its title bar and restores it without losing the displayed text. New exports reopen the expanded window.
-- Exports retained readable chat lines. All skipped lines are counted together, including lines excluded by the recent-line or output-size limit. A line means one stored chat entry, regardless of visual wrapping. The combat log, combat-time export, and chat messaging lockdown are excluded. Chat history is not saved.
+### Audio Volumes
+WoW does not expose true per-sound volume control or custom sound channels. This addon mutes known original Blizzard FileDataIDs where configured, then optionally plays addon-owned replacement files at the selected level.
+
+Current sound targets:
+
+- `Achievement`: local test target for slider and preview behavior.
+- `Ready Check`: replacement control for ready check and LFG proposal sounds.
+
+Replacement volume is shown as `0-100%` in 5% steps. `0%` is off. The **Original** checkbox keeps Blizzard's original sound and dims the replacement slider until the slider is moved.
+
+The **Situations** tab always shows Normal Volumes for the user's regular Master, Music, Effects, Ambience, and Dialog channel volumes. Its list has a Triggered group for Fishing and Combat plus a Quick Picks group for Quiet Custom and user-created custom Quick Picks. Fishing and Combat have title-bar enable checkboxes for automatic activation. Combat starts use `PLAYER_REGEN_DISABLED`, combat ends use `PLAYER_REGEN_ENABLED`, and entering combat exits the Fishing situation.
+
+Quick Picks store manual sound-channel situations and do not auto-trigger because there is no user-facing trigger builder. Right-clicking the minimap button includes **Normal Volumes** to clear the active Quick Pick. Fishing and Combat temporarily override an enabled Quick Pick, then the Quick Pick resumes afterward. The Play buttons preview the selected situation with the Fishing Bobber splash sound. Exact Fishing Bobber bite-sound replacement is not available because the bite timing is not exposed through the tested Lua hooks/APIs.
+
+Sound target details are tracked in `modules/audio_volumes/sounds/sound_reference.md`.
 
 
 ### Aura Frames
@@ -103,11 +115,13 @@ Profiles save the full Aura Frames setup, including preset frame settings, Coold
 Aura Frames, Audio Volumes, Objectives, and Skyriding Vigor reset panels include a checked **Keep Profiles** option so saved profiles can survive a module reset.
 
 
-### Player Frame
-Player Frame adjustments are small, independent tweaks to the default Blizzard Player Frame; there is no dedicated presentation module beyond the toggles below.
-
-- **Hide Portrait Combat Text**: hides the floating combat text that appears over the Player Frame portrait.
-- **Out-of-Combat Fade**: fades the Player Frame when out of combat, restoring full opacity on combat start.
+### ChatCopySghetti
+- Click the two-page copy icon just outside a regular chat window's top-left corner to open its copy popup.
+- Select text in the export window and press **Ctrl+C**. **Select All** selects the full export; **Escape** or the top-right **X** dismisses it and clears the text.
+- Drag the popup to move it and drag its bottom-right grip to resize it. Size and position are remembered across reloads; module reset restores the default centered layout.
+- Use the top-left gear to open this module's settings. Configure Recent Lines, Keep Link Brackets, and Popup BG color/transparency. Copy icons follow module enablement. The copy window preserves chat colors and intentional line breaks while removing inline artwork; Ctrl+C copies the selected text.
+- The button beside the X minimizes the popup to its title bar and restores it without losing the displayed text. New exports reopen the expanded window.
+- Exports retained readable chat lines. All skipped lines are counted together, including lines excluded by the recent-line or output-size limit. A line means one stored chat entry, regardless of visual wrapping. The combat log, combat-time export, and chat messaging lockdown are excluded. Chat history is not saved.
 
 
 ### Objectives
@@ -120,31 +134,11 @@ Objectives extends and restyles the Blizzard Objective Tracker (All Objectives, 
 - **Profiles**: saving and loading complete Objective Tracker setups, plus a module reset that can preserve saved profiles.
 
 
-### Skyriding Vigor
-Skyriding Vigor restores a compact player vigor display using Blizzard UI assets, replacing the space left by the removed default vigor bar.
+### Player Frame
+Player Frame adjustments are small, independent tweaks to the default Blizzard Player Frame; there is no dedicated presentation module beyond the toggles below.
 
-- Adjustable position, size, and spacing.
-- Adjustable node style/color, fill color, and end-decoration style/color.
-- Adjustable fade behavior.
-- Optional separate profile per race.
-- **Profiles**: saving and loading complete Vigor Bar setups, plus a module reset that can preserve saved profiles.
-
-
-### Audio Volumes
-WoW does not expose true per-sound volume control or custom sound channels. This addon mutes known original Blizzard FileDataIDs where configured, then optionally plays addon-owned replacement files at the selected level.
-
-Current sound targets:
-
-- `Achievement`: local test target for slider and preview behavior.
-- `Ready Check`: replacement control for ready check and LFG proposal sounds.
-
-Replacement volume is shown as `0-100%` in 5% steps. `0%` is off. The **Original** checkbox keeps Blizzard's original sound and dims the replacement slider until the slider is moved.
-
-The **Situations** tab always shows Normal Volumes for the user's regular Master, Music, Effects, Ambience, and Dialog channel volumes. Its list has a Triggered group for Fishing and Combat plus a Quick Picks group for Quiet Custom and user-created custom Quick Picks. Fishing and Combat have title-bar enable checkboxes for automatic activation. Combat starts use `PLAYER_REGEN_DISABLED`, combat ends use `PLAYER_REGEN_ENABLED`, and entering combat exits the Fishing situation.
-
-Quick Picks store manual sound-channel situations and do not auto-trigger because there is no user-facing trigger builder. Right-clicking the minimap button includes **Normal Volumes** to clear the active Quick Pick. Fishing and Combat temporarily override an enabled Quick Pick, then the Quick Pick resumes afterward. The Play buttons preview the selected situation with the Fishing Bobber splash sound. Exact Fishing Bobber bite-sound replacement is not available because the bite timing is not exposed through the tested Lua hooks/APIs.
-
-Sound target details are tracked in `modules/audio_volumes/sounds/sound_reference.md`.
+- **Hide Portrait Combat Text**: hides the floating combat text that appears over the Player Frame portrait.
+- **Out-of-Combat Fade**: fades the Player Frame when out of combat, restoring full opacity on combat start.
 
 
 ### Settings
@@ -155,19 +149,31 @@ Settings covers addon-wide behavior rather than a specific module's presentation
 - **Panel Transparency**: main settings panel transparency control.
 
 
+### Skyriding Vigor
+Skyriding Vigor restores a compact player vigor display using Blizzard UI assets, replacing the space left by the removed default vigor bar.
+
+- Adjustable position, size, and spacing.
+- Adjustable node style/color, fill color, and end-decoration style/color.
+- Adjustable fade behavior.
+- Optional separate profile per race.
+- **Profiles**: saving and loading complete Vigor Bar setups, plus a module reset that can preserve saved profiles.
+
+
 ## Installation
-1. Download or clone the addon.
-2. Ensure the addon folder is named `LsTweeks`.
-3. Place the folder here:
+- [Download current release: 00.24.00](https://github.com/LockBall/dev_LsTweeks/blob/main/releases/LsTweeks-00.24.00.zip?raw=true)
+- [Previous versions](https://github.com/LockBall/dev_LsTweeks/tree/main/releases/previous_versions/) for rollback when needed. This folder is empty until the next version is released.
 
-```text
-World of Warcraft/_retail_/Interface/AddOns/LsTweeks
-```
+1. Download the release `LsTweeks-version#.zip` file using the link above.
+2. Extract it directly into your WoW `Interface/AddOns` directory. The archive contains a single top-level `LsTweeks` folder; the resulting path should be:
 
-4. Launch or reload the game.
-5. Enable **L's Tweeks** in the AddOns menu.
+   ```text
+   World of Warcraft/_retail_/Interface/AddOns/LsTweeks
+   ```
 
-For CurseForge/manual zip installs, the archive should extract to a single top-level `LsTweeks` folder.
+3. After extraction has finished, launch the game or reload the UI with `/reload`. If a newly installed addon is not listed, restart the game.
+4. Ensure **L's Tweeks** is enabled in the AddOns menu.
+
+Your settings are stored separately in WoW SavedVariables and remain intact when replacing the addon files during an update.
 
 
 ## Use Notes

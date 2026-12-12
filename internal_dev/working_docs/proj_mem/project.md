@@ -66,8 +66,8 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 - Function memory files: non-obvious shared subsystem architecture, cross-module contracts, regressions, and validation; one file per meaningful subsystem, not per Lua function, and only when durable lessons justify it.
 - Module memory files: module-specific settings, runtime lessons, regressions, ownership details.
 - Project read-in docs: repo-local tools, validation commands, known failure modes, project-specific command rules. Keep tool-owned notes under `internal_dev/tests_tools/`; exclude platform-provided session tools.
-- Memory/doc size: do not split files for token savings; use markdown headings, source responsibility headers, and `--#region` markers.
-- Routing table size: keep `agent_start.md` `## Session Start` and `code_map.md` `## Read-In Shortcuts` tables at roughly one screen each. Push new detail into a `project.md` section/subsection or module memory instead of growing a routing table row-by-row; add a routing row only when a new section/file needs a lookup path.
+- Memory/doc structure: keep guidance concise, meaningful, and complete for its purpose. Use headings and responsibility boundaries to make information easy to find; do not impose fixed line/word counts or split files merely to satisfy a size target.
+- Routing table size: keep `agent_start.md` `## Session Start` and `code_map.md` `## Read-In Shortcuts` tables concise and easy to navigate. Push new detail into a `project.md` section/subsection or module memory instead of growing a routing table row-by-row; add a routing row only when a new section/file needs a lookup path.
 - Path references: use the shortest unambiguous filename/path after the first full path or when section context already scopes the directory.
 - Command references: keep copy/paste command strings in command-owner docs such as `code_map.md`; use command names elsewhere.
 - Completed working logs: prune or summarize old completion bullets after the durable result is captured in `proj_mem`.
@@ -107,7 +107,9 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 
 
 ### Packaging / Release
+- Public distribution / CurseForge: `internal_dev/tests_tools/packaging/public_release.md` permanently owns public-release requirements and procedure; LsTweeks/release_tests_asrun.md is the sole working checklist while its blank definitions are finalized, then becomes the per-release record shipped inside each zip. Generate the reusable development template from that finalized blank copy using public_release.md As-Run Record Lifecycle; no project template exists during drafting; historical records remain inside their zips. ToDo holds only disposable investigation context. Its Requirements Change Checks section owns official-source refresh, acknowledgement, tracked review hashes, and offline startup status; `package_me.md` owns candidate commands and the recurring preparation routine.
 - Release package command: `release package only` in `code_map.md`. It writes `releases/<toc-name>-<version>.zip` and runs the verifier.
+- Library licensing/provenance is a one-time exact-file baseline; upstream stable-version discovery and affected compatibility acceptance recur during release/client maintenance. public_release.md Library Baselines and Upgrade Review owns the rules; library_review_baseline.json records selections and notices.
 - Packaging docs and policy live in `internal_dev/tests_tools/packaging/package_me.md` and `internal_dev/tests_tools/packaging/package-policy.json`.
 - Repeatable release sequence: `package_me.md` `## Release Routine` owns source/API review, version/changelog decisions, candidate validation, separate in-game acceptance, packaging, and publication closeout.
 - Public release history lives in `LsTweeks/CHANGELOG.md`, newest version first, linked from the addon guide and required in release packages. Record user-facing changes and distinguish automated validation from pending in-game acceptance.
@@ -120,8 +122,8 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 
 ## Project Overview
 ### Active Compatibility Sentinel
-- Declared client interfaces: Retail 12.0.7, 12.1, and 12.1.5 (`Interface` 120007/120100/120105); `LsTweeks.toc` owns the exact interface values. Current compatibility review targets live 12.1.5.70575; earlier declarations are retained.
-- 12.1.5 source review found no required runtime API migration against Blizzard source `15881d52` (previous snapshot `8ea15b61`). Pending in-game acceptance and review evidence live in `../ToDo/wow_12_1_5_compatibility.md`; static/headless checks cannot establish taint safety.
+- `LsTweeks.toc` declares Retail through 12.1.7 (120107) and retains earlier interfaces. Live review target 12.1.7.71423 uses Blizzard source `ff5f9e75`.
+- [Retail review and pending in-game checks](../ToDo/wow_12_1_7_compatibility.md) cover the changes since `15881d52`. Static and headless checks cannot establish taint safety.
 - ChatCopySghetti is new in 00.24.00; manual export awaits in-game acceptance in `../ToDo/new_chat_copy.md`.
 - Active API boundary: retail 12.x Secret Values affect Aura, tooltip, player-health, and Objective Tracker paths; never assume a value is readable from combat state or API provenance alone.
 - Managed Auras: WoW 12.1 migrated displays use Blizzard `AuraContainer`/`AuraButton` native bindings; detailed contracts remain in `### Key WoW APIs And Lessons`, `modules/aura_frames.md`, and `functions/tooltip.md`.

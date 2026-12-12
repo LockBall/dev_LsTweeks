@@ -17,6 +17,14 @@ Write-Output "===== project.md Active Compatibility Sentinel ====="
 Write-Output "===== WoW API reference status ====="
 & (Join-Path $testsTools "sync_wow_api_reference.ps1") -Channel live -StatusOnly -CompactStatus
 
+Write-Output "===== Release policy review status (offline) ====="
+$policyPython = Join-Path $repoRoot '.venv/Scripts/python.exe'
+if (-not (Test-Path -LiteralPath $policyPython)) { $policyPython = (Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+if ($policyPython) {
+    & $policyPython (Join-Path $testsTools 'packaging/check_release_policies.py') --root $repoRoot
+    # Advisory status is not a failed startup; release preparation owns resolving it.
+} else { Write-Output 'Release policies: Python unavailable; run the documented checker before release work.' }
+
 Write-Output "===== Foundation review status ====="
 & (Join-Path $testsTools "foundation_update_status.ps1") -Root $repoRoot -ManifestFile "internal_dev/working_docs/proj_mem/foundation_review.json"
 

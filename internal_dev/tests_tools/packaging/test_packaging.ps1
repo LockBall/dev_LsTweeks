@@ -19,6 +19,80 @@ try {
         [IO.File]::WriteAllText((Join-Path $fixtureAddon $name), "fixture`n")
     }
     [IO.File]::WriteAllText((Join-Path $fixtureAddon 'LsTweeks.toc'), "## Version: fixture`n")
+    $fixtureRecord = @'
+# As-Run Record
+Release version: fixture
+Record status: PRE-PACKAGING COMPLETE
+## Checks and Results
+### 1. Version and Requirements Review
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 1.1 | Review fixture API versions. | Fixture API versions accepted. | Fixture execution verified. |
+| ☑ | 1.2 | Review fixture library versions. | Fixture library versions accepted. | Fixture execution verified. |
+| ☑ | 1.3 | Review fixture tool versions. | Fixture tool versions accepted. | Fixture execution verified. |
+| ☑ | 1.4 | Confirm fixture requirement-tool tests. | Fixture requirement tool accepted. | Fixture execution verified. |
+| ☑ | 1.5 | Confirm fixture packaging-tool tests. | Fixture packaging tool accepted. | Fixture execution verified. |
+| ☑ | 1.6 | Review fixture requirement revisions. | Fixture requirement revisions accepted. | Fixture execution verified. |
+### 2. Licensing
+Review permission to distribute addon-owned code, non-library assets, and bundled libraries here. Platform license-field selection stays with the Curseforge submission checks.
+
+#### Addon and asset licensing
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 2.1 | Accept fixture rights. | Fixture rights reviewed. | Fixture execution verified. |
+
+#### Library Baseline Review
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 2.2 | Review fixture library. | Fixture library reviewed. | Fixture execution verified. |
+
+### 3. Project Specific
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 3.1 | Validate fixture. | Fixture passes. | Fixture execution verified. |
+#### Release acceptance
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 3.2 | Accept fixture. | Fixture accepted. | Fixture execution verified. |
+#### Gameplay coverage
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 3.3 | Exercise fixture. | Fixture gameplay accepted. | Fixture execution verified. |
+#### Final Pre-Packaging Checks
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 3.4 | Scan fixture payload. | Fixture scan completed. | Fixture execution verified. |
+| ☑ | 3.5 | Approve fixture packaging. | Fixture ready for packaging. | Fixture execution verified. |
+### 4. Blizzard
+#### Addon policy checks
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 4.1 | Review fixture policy. | Fixture policy reviewed. | Fixture execution verified. |
+### 5. Curseforge
+#### Project metadata
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☑ | 5.1 | Prepare fixture metadata. | Fixture metadata prepared. | Fixture execution verified. |
+### 6. Post-Packaging
+#### Package and publication verification
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☐ | 6.1 | Verify public fixture. | Public fixture verified. |  |
+#### Curseforge submission and moderation
+| Pass | Item | Test | Pass criteria | Notes |
+| --- | --- | --- | --- | --- |
+| ☐ | 6.2 | Upload fixture. | Fixture uploaded. |  |
+
+## Requirements Satisfied by Design
+### Terms and EULA standing commitments
+| Item | Requirement | How the design satisfies it | Review trigger |
+| --- | --- | --- | --- |
+| 4.2 | Fixture technical design. | Initial fixture review recorded; source review is item 1.6. | Fixture capability changes. |
+'@
+    [IO.File]::WriteAllText((Join-Path $fixtureAddon 'release_tests_asrun.md'), $fixtureRecord + "`n")
+    $fixtureLibraryPath = Join-Path $fixtureAddon 'libs/fixture.txt'
+    $fixtureLibraryBaseline = @{ files = @{ 'libs/fixture.txt' = (Get-FileHash -LiteralPath $fixtureLibraryPath).Hash.ToLowerInvariant() } }
+    [IO.File]::WriteAllText((Join-Path $fixtureTools 'library_review_baseline.json'), ($fixtureLibraryBaseline | ConvertTo-Json -Depth 4))
     # Workspace-only content is outside the package coverage inventory.
     [IO.File]::WriteAllText((Join-Path $fixtureRoot 'development-only.txt'), "private fixture`n")
     & git -C $fixtureRoot init --quiet
@@ -26,6 +100,54 @@ try {
     $builder = Join-Path $fixtureTools 'package.ps1'
     & pwsh.exe -NoProfile -File $builder -KeepStage
     if ($LASTEXITCODE -ne 0) { throw 'Valid fixture package failed.' }
+    $initialZip = Join-Path $fixtureRoot 'releases/LsTweeks-fixture.zip'
+    $initialHash = (Get-FileHash -LiteralPath $initialZip).Hash
+    $fixtureLibraryBytes = [IO.File]::ReadAllBytes($fixtureLibraryPath)
+    [IO.File]::WriteAllText($fixtureLibraryPath, 'unreviewed change')
+    & pwsh.exe -NoProfile -File $builder
+    if ($LASTEXITCODE -eq 0) { throw 'Unreviewed library change was packaged.' }
+    if ((Get-FileHash -LiteralPath $initialZip).Hash -ne $initialHash) { throw 'Library rejection changed the retained package.' }
+    [IO.File]::WriteAllBytes($fixtureLibraryPath, $fixtureLibraryBytes)
+    $recordPath = Join-Path $fixtureAddon 'release_tests_asrun.md'
+    $recordText = [IO.File]::ReadAllText($recordPath)
+    foreach ($incomplete in @(
+        $recordText.Replace('PRE-PACKAGING COMPLETE', 'IN PROGRESS'),
+        $recordText.Replace('Fixture passes.', ' '),
+        $recordText.Replace('Validate fixture.', ' '),
+        $recordText.Replace('| ☑ | 1.1 |', '| ☐ | 1.1 |'),
+        $recordText.Replace('| ☑ | 1.2 |', '| ☐ | 1.2 |'),
+        $recordText.Replace('| ☑ | 1.3 |', '| ☐ | 1.3 |'),
+        $recordText.Replace('| ☑ | 1.4 |', '| ☐ | 1.4 |'),
+        $recordText.Replace('| ☑ | 1.5 |', '| ☐ | 1.5 |'),
+        $recordText.Replace('| ☑ | 1.6 |', '| ☐ | 1.6 |'),
+        $recordText.Replace('Fixture execution verified.', ' '),
+        $recordText.Replace('| 3.1 |', '| 2.0 |'),
+        $recordText.Replace('| 3.1 |', '| 1a |'),
+        $recordText.Replace('| 3.2 |', '| 3.1 |'),
+        $recordText.Replace('#### Final Pre-Packaging Checks', '#### Omitted Final Checks'),
+        $recordText.Replace('| ☑ | 3.1 |', '| ☐ | 3.1 |'),
+        $recordText.Replace('| ☑ | 2.1 |', '| ☐ | 2.1 |'),
+        $recordText.Replace('| ☑ | 3.2 |', '| ☐ | 3.2 |'),
+        $recordText.Replace('| ☑ | 3.3 |', '| ☐ | 3.3 |'),
+        $recordText.Replace('| ☑ | 2.2 |', '| ☐ | 2.2 |'),
+        $recordText.Replace('| ☑ | 3.4 |', '| ☐ | 3.4 |'),
+        $recordText.Replace('| ☑ | 3.5 |', '| ☐ | 3.5 |'),
+        $recordText.Replace('| ☑ | 4.1 |', '| ☐ | 4.1 |'),
+        $recordText.Replace('| ☑ | 5.1 |', '| ☐ | 5.1 |')
+    )) {
+        [IO.File]::WriteAllText($recordPath, $incomplete)
+        & pwsh.exe -NoProfile -File $builder
+        if ($LASTEXITCODE -eq 0) { throw 'Incomplete as-run was packaged.' }
+        if ((Get-FileHash -LiteralPath $initialZip).Hash -ne $initialHash) { throw 'Incomplete as-run changed the existing zip.' }
+    }
+    [IO.File]::WriteAllText($recordPath, $recordText.Replace('Release version: fixture', 'Release version: wrong'))
+    & pwsh.exe -NoProfile -File $builder
+    if ($LASTEXITCODE -eq 0) { throw 'Mismatched as-run record version was accepted.' }
+    if ((Get-FileHash -LiteralPath $initialZip).Hash -ne $initialHash) { throw 'Invalid record replaced the existing zip.' }
+    Remove-Item -LiteralPath $recordPath
+    & pwsh.exe -NoProfile -File $builder
+    if ($LASTEXITCODE -eq 0) { throw 'Missing as-run record was accepted.' }
+    [IO.File]::WriteAllText($recordPath, $recordText)
     $scratch = Join-Path $fixtureRoot 'internal_dev/scratch'
     $keptStages = @(Get-ChildItem -LiteralPath $scratch -Directory -Filter 'package-*')
     if ($keptStages.Count -ne 1 -or -not (Test-Path -LiteralPath (Join-Path $keptStages[0].FullName 'LsTweeks/LsTweeks.toc'))) {
@@ -85,6 +207,7 @@ try {
     if (-not (Test-Path -LiteralPath $privateTarget)) { throw 'Link cleanup removed its target.' }
     $currentHash = (Get-FileHash -LiteralPath $currentZip).Hash
     [IO.File]::WriteAllText((Join-Path $fixtureAddon 'LsTweeks.toc'), "## Version: next`n")
+    [IO.File]::WriteAllText($recordPath, $recordText.Replace('Release version: fixture', 'Release version: next'))
     # A failing verifier must also make the builder process fail.
     [IO.File]::WriteAllText((Join-Path $fixtureTools 'verify-package.ps1'), "exit 1`n")
     & pwsh.exe -NoProfile -File $builder

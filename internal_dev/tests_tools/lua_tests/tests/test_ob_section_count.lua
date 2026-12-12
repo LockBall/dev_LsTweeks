@@ -1,4 +1,4 @@
--- Behavioral tests for Objectives section-count helper contracts.
+-- Behavioral tests for Objectives section-count status, scanning, and restoration.
 -- Runs under desktop Lua 5.1 against the wow_stub environment, outside the WoW LuaLS profile.
 ---@diagnostic disable: undefined-global
 
@@ -20,30 +20,37 @@ local function reset_runtime()
     QuestObjectiveTracker.headerText = "Quests"
 end
 
-local function find_upvalue(fn, wanted_name)
-    local index = 1
-    while true do
-        local name, value = debug.getupvalue(fn, index)
-        if not name then return nil end
-        if name == wanted_name then return value end
-        index = index + 1
+h.test("disabled module keeps count status inactive and does not scan quests", function()
+    reset_runtime()
+    Ls_Tweeks_DB = {
+        objectives = {
+            show_quest_log_count = true,
+            show_tracked_achievement_count = true,
+            show_quest_log_count_on_hover = true,
+            show_tracked_achievement_count_on_hover = true,
+        },
+        modules = { objectives = false },
+    }
+    local scans = 0
+    C_QuestLog = { GetNumQuestLogEntries = function() scans = scans + 1; return 0 end }
+    M.apply_section_count()
+    h.fire_event("QUEST_LOG_UPDATE")
+    h.advance(h.addon.UPDATE_INTERVALS.objectives_title_event_bucket)
+
+    local status = {}
+    for _, field in ipairs(M.get_section_count_status()) do
+        local key, value = field:match("^([^=]+)=(.*)$")
+        status[key] = value
     end
-end
-
-h.test("disabled count settings return four explicit false values", function()
-    Ls_Tweeks_DB = { objectives = {}, modules = { objectives = false } }
-    local get_count_settings = assert(find_upvalue(M.get_section_count_status, "get_count_settings"))
-    h.ok(type(get_count_settings) == "function", "get_count_settings upvalue found")
-
-    h.eq(select("#", get_count_settings()), 4, "disabled arity")
-    local quest, achievement, quest_hover, achievement_hover = get_count_settings()
-    h.eq(quest, false, "quest count disabled")
-    h.eq(achievement, false, "achievement count disabled")
-    h.eq(quest_hover, false, "quest hover disabled")
-    h.eq(achievement_hover, false, "achievement hover disabled")
+    for _, key in ipairs({ "title_counts", "title_quest_events", "title_achievement_events",
+        "title_quest_hover_only", "title_achievement_hover_only" }) do
+        h.eq(status[key], "false", key .. " is inactive while the module is disabled")
+    end
+    h.eq(scans, 0, "disabled counts never request quest data")
+    h.eq(QuestObjectiveTracker.Header.Text:GetText(), "Quests", "disabled counts leave the title unchanged")
 end)
 
-h.test("quest log event bursts coalesce before scanning", function()
+h.test("quest log event bursts coalesce and disabling restores the title", function()
     reset_runtime()
     Ls_Tweeks_DB = {
         objectives = { show_quest_log_count = true },
@@ -74,6 +81,15 @@ h.test("quest log event bursts coalesce before scanning", function()
     h.advance(h.addon.UPDATE_INTERVALS.objectives_title_event_bucket)
     h.eq(get_info_calls, 2, "one coalesced quest scan")
     h.eq(QuestObjectiveTracker.Header.Text:GetText(), "Quests  (2 / 35)", "quest count updated")
+
+    Ls_Tweeks_DB.modules.objectives = false
+    M.set_section_count_module_enabled(false)
+    h.advance(h.addon.UPDATE_INTERVALS.next_frame)
+    h.eq(QuestObjectiveTracker.Header.Text:GetText(), "Quests", "disabling restores the uncounted title")
+    get_info_calls = 0
+    h.fire_event("QUEST_LOG_UPDATE")
+    h.advance(h.addon.UPDATE_INTERVALS.objectives_title_event_bucket)
+    h.eq(get_info_calls, 0, "disabled event handling does not scan quests")
 end)
 
 h.run("ob_section_count")

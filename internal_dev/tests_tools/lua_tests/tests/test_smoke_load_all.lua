@@ -11,14 +11,48 @@ local h = require("harness")
 local stub = h.stub
 
 h.test("all TOC files load without error", function()
+    -- Read the declaration independently of the harness TOC selector so a selector
+    -- regression cannot silently omit a file from both expected and actual lists.
+    local expected = {}
+    for line in io.lines(h.root .. "/LsTweeks.toc") do
+        local entry = line:match("^%s*(.-)%s*$")
+        if entry:sub(1, 1) ~= "#" and entry:lower():match("%.lua$") then
+            expected[#expected + 1] = entry:gsub("\\", "/")
+        end
+    end
+    h.ok(#expected > 0, "TOC declares executable addon files")
     h.load_addon()
-    h.ok(#h.loaded_files > 30, "expected 30+ files loaded, got " .. #h.loaded_files)
+    h.eq(#h.loaded_files, #expected, "all declared Lua files load exactly once")
+    for index, path in ipairs(expected) do
+        h.eq(h.loaded_files[index]:gsub("\\", "/"), path,
+            "TOC load order at entry " .. index)
+    end
 end)
 
 h.test("boot fires ADDON_LOADED and PLAYER_ENTERING_WORLD cleanly", function()
     h.boot({})
     h.ok(Ls_Tweeks_DB.modules, "module flags table created")
     h.eq(Ls_Tweeks_DB.modules.player_frame, true, "player_frame default-enabled")
+end)
+
+h.test("embedded minimap libraries preserve launcher integration", function()
+    local icon_lib = LibStub("LibDBIcon-1.0")
+    local button = icon_lib:GetMinimapButton("Ls_Tweeks_Minimap")
+    h.ok(button, "launcher button registered")
+    h.eq(button.dataObject, h.addon.data_object, "button uses addon data object")
+    local original_icon = h.addon.data_object.icon
+    h.addon.data_object.icon = "Interface\\Icons\\INV_Misc_QuestionMark"
+    h.eq(button.icon:GetTexture(), h.addon.data_object.icon, "LDB callback updates displayed texture")
+    h.addon.data_object.icon = original_icon
+    h.addon.toggle_minimap_button(false)
+    h.eq(button:IsShown(), false, "hide setting hides launcher")
+    h.eq(Ls_Tweeks_DB.minimap.hide, true, "hide setting is saved")
+    h.addon.toggle_minimap_button(true)
+    h.eq(button:IsShown(), true, "show setting restores launcher")
+    h.addon.data_object.OnClick(button, "LeftButton")
+    h.ok(h.addon.main_frame:IsShown(), "launcher opens settings")
+    h.addon.data_object.OnClick(button, "LeftButton")
+    h.eq(h.addon.main_frame:IsShown(), false, "launcher closes settings")
 end)
 
 h.test("module enable/disable round-trips through the registry", function()
@@ -69,15 +103,6 @@ h.test("advancing simulated time drives pending timers without error", function(
     h.advance(30)
 end)
 
-h.test("report stub API gaps hit during full load", function()
-    local names = {}
-    for name in pairs(stub.missing_globals) do names[#names + 1] = name end
-    table.sort(names)
-    if #names > 0 then
-        print("        (info) globals the stub returned nil for: " .. table.concat(names, ", "))
-    end
-end)
-
 h.test("category shortcut opens and expands settings to ChatCopySghetti", function()
     local frame = h.addon.main_frame
     frame:SetCollapsed(true)
@@ -90,5 +115,13 @@ h.test("category shortcut opens and expands settings to ChatCopySghetti", functi
 end)
 
 h.run("smoke_load_all")
+
+-- Informational stub diagnostics are not passing acceptance tests.
+local missing_globals = {}
+for name in pairs(stub.missing_globals) do missing_globals[#missing_globals + 1] = name end
+table.sort(missing_globals)
+if #missing_globals > 0 then
+    print("        (info) globals the stub returned nil for: " .. table.concat(missing_globals, ", "))
+end
 
 --#endregion FILE CONTENTS ===================================================

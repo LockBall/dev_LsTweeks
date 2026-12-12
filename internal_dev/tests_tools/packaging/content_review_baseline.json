@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 1,
+  "reviewedDate": "2026-11-05",
+  "addonRoot": "LsTweeks",
+  "scope": "All addon-folder files except the explicitly excluded audio/font binaries; new or unknown formats require classification and inspection.",
+  "excludedExtensions": [
+    ".ogg",
+    ".ttf"
+  ],
+  "scopeExclusions": [
+    "Audio content: native WoW volume-only standing design entry.",
+    "Font binaries: licensing review is separate.",
+    "Runtime player-provided chat/names, external Blizzard assets, redistribution rights, and repository privacy."
+  ],
+  "reviewMethod": {
+    "text": "Targeted suitability-term screening across 96 UTF-8 text files (0 candidates), review of visible UI labels/tooltips and public-document context.",
+    "images": "Visual inspection of 5 decoded PNG/TGA/BLP originals and 3 rendered SVGs; SVG source also inspected for hidden/embedded/active content.",
+    "result": "No content-suitability finding in the reviewed scope.",
+    "unknownOrFailedInspection": []
+  },
+  "tools": {
+    "python": "3.13.7",
+    "Pillow": "12.2.0",
+    "resvg_py": "0.5.0",
+    "resvg": "0.48.1",
+    "svgFontContext": "Windows system fonts and SVG-declared fallback families"
+  },
+  "fileCounts": {
+    "text": 97,
+    "image": 8
+  },
+  "files": {
+    "ADDON_GUIDE.md": {
+      "sha256": "7fea2b1d38b6e8d03d41ddd88bc8808cb39cb0844451c0bff8a22be00aef1268",
+      "kind": "text"
+    },
+    "CHANGELOG.md": {
+      "sha256": "0968df9d10a523acb3bf681fc4a2702087a62043a45675b447f00c2cb40c48aa",
+      "kind": "text"
+    },
+    "core/init.lua": {
+      "sha256": "8c77e5dc20a9e17a739eb88f3deae6593ba56f216b81af53ce56ea483df22c27",
+      "kind": "text"
+    },
+    "core/main_frame.lua": {
+      "sha256": "54b4f5b473fffa1d4cf26a7c1de40f5a88e0572b66a5cbcaf97b8fbb94ad338d",
+      "kind": "text"
+    },
+    "core/minimap_button.lua": {
+      "sha256": "d53253a216912f530b0d3ccf7ad4bf0cad97e676b4bd6b5eb9569693f08d5c51",
+      "kind": "text"
+    },
+    "functions/buttons.lua": {
+      "sha256": "3064b12cf4fed16d6a88da261512d66fb74830cd26479a9b66ba1349087b8b40",
+      "kind": "text"
+    },
+    "functions/checkbox.lua": {
+      "sha256": "40e2adf14f47d0b45375663222ca81b415bc401557d29dcc41f33d3b4bbb8db8",
+      "kind": "text"
+    },
+    "functions/color_picker.lua": {
+      "sha256": "9deebf7fee47f164f4d202307fc81c0172d26f7b654da8043e3c13d72da0c3e4",
+      "kind": "text"
+    },
+    "functions/dropdown.lua": {
+      "sha256": "ffde23cd12ec9f3b59fbb7983788fd01896550ad51dbb83d961c041f508775f0",
+      "kind": "text"
+    },
+    "functions/font_catalog.lua": {
+      "sha256": "8151267940e5c1c905be4031e014d7dbc6b32c003a3de4e821fbde67dd546880",
+      "kind": "text"
+    },
+    "functions/font_picker.lua": {
+      "sha256": "ae5065093f605aa750c033013321970f315956fe0d225e9996b714f7c85e31f8",
+      "kind": "text"
+    },
+    "functions/group_column.lua": {
+      "sha256": "908ff3c2c979d758192315190634a4f8cec91c95aa708b9295875533ec66c368",
+      "kind": "text"
+    },
+    "functions/growth_direction.lua": {
+      "sha256": "5ed04160db679485742287c0a38f7d9aa092c1a8b25bd310a2f2c16c627a9cd6",
+      "kind": "text"
+    },
+    "functions/layout_grid.lua": {
+      "sha256": "8a71f3f97a8feef6831b69a49ac0ef07355c873da62cd0e665179bdd93e2af57",
+      "kind": "text"
+    },
+    "functions/module_reset.lua": {
+      "sha256": "d769190838b7aa627a3404a8a3027c9b797be6bdb14c3226db8f1fe350f33546",
+      "kind": "text"
+    },
+    "functions/panel_riveted.lua": {
+      "sha256": "db3292f1ef488b4bf54a3f417cd082e8919816b3183a73285eb9cfd64ac6d02e",
+      "kind": "text"
+    },
+    "functions/profiles.lua": {
+      "sha256": "d8aa58de1f4b018128e79f0abdbe8d9180252f50ac21d41f9a84951e1e3a508a",
+      "kind": "text"
+    },
+    "functions/slider_with_box.lua": {
+      "sha256": "cec5bb992d5dee3a9d3a1d42e2e70c2c268155ae344206db5bb99fdffe6ec720",
+      "kind": "text"
+    },
+    "functions/table_utils.lua": {
+      "sha256": "a6e6e7d445022bb01faf9c006b8f0fe6050e712f53a983dad42cd067a39fb16e",
+      "kind": "text"
+    },
+    "functions/tooltip.lua": {
+      "sha256": "1b7983421751d4acdadabef8d4d29736ddec2bf3e0a5a9152424825ed94f4887",
+      "kind": "text"
+    },
+    "functions/ui_helpers.lua": {
+      "sha256": "76356549b654d773f6401fb61d4349ec3f64ae5cb1cec182fd2d59efbc52bdee",
+      "kind": "text"
+    },
+    "libs/CallbackHandler-1.0.lua": {
+      "sha256": "d8a175f5823a999d8a188ee5e8e1133c393fd8c25b71931ab929d4691eff750b",
+      "kind": "text"
+    },
+    "libs/LibDataBroker-1.1.lua": {
+      "sha256": "d79b3eada649684543bbbc3c511c2515e16d644f198fa991a201ee64d045b0f2",
+      "kind": "text"
+    },
+    "libs/LibDBIcon-1.0.lua": {
+      "sha256": "cafa823dfb9f216eb476af4bcd2fad4c25c718f39b7565fa1c924dbebac41f91",
+      "kind": "text"
+    },
+    "libs/LibStub.lua": {
+      "sha256": "f57d80028ab21b42d6b1ee598a3d9fbb09b8d32c7abf898631178e8def17f20e",
+      "kind": "text"
+    },
+    "LICENSE": {
+      "sha256": "6af2d6f1f03d8b4075e06a8aa362c7091869987bb375ed930d6127cf000ae416",
+      "kind": "text"
+    },
+    "LsTweeks.toc": {
+      "sha256": "ea3a2d1db496eacf1b5101f3427feed416f201d6ce1733d05b54283f871f854b",
+      "kind": "text"
+    },
+    "media/icon.blp": {
+      "sha256": "ddd45242dae7172b706f2f9ad9f2be9a379237b815d6e949da476d7ec1196920",
+      "kind": "image"
+    },
+    "media/icon_256.tga": {
+      "sha256": "29a84eb74d46d56c7aabbe5ff7d8b63db6a4ac04be7d97b4644cf2a9cf82debe",
+      "kind": "image"
+    },
+    "media/L_icon_64.tga": {
+      "sha256": "1533013452d85238622c2e46d8f09dce1295c2db31d9628e6d9dc251faec0a94",
+      "kind": "image"
+    },
+    "media/media_notes.md": {
+      "sha256": "316b527cd6cc3295fc6ec2a38f9c1058920de6822526d391edfc72eb87fc0739",
+      "kind": "text"
+    },
+    "media/readme_images/download_zip.png": {
+      "sha256": "dcddda5c4e41ace96e6e340e8f29f5cfa86c954e2ed06ca4f726f884a804b250",
+      "kind": "image"
+    },
+    "media/readme_images/zipper.png": {
+      "sha256": "4be0841f8775aae567c232fbb2ad4e32e33ccbd605d21974bddb40d91052d861",
+      "kind": "image"
+    },
+    "media/svg/code_button.svg": {
+      "sha256": "d26631296bf208b5bd9321afa5f8d02b3205435d865208196f1e1ce3f20e696c",
+      "kind": "image"
+    },
+    "media/svg/divider_dashed.svg": {
+      "sha256": "094ff56eb11592d4ee487f34296fe502bc27625c6d9af2490eef13850243ece4",
+      "kind": "image"
+    },
+    "media/svg/download_zip.svg": {
+      "sha256": "22bdb47c8b10c19663df8f1694546def56cfa1b544e807bdad529f0e4318eb23",
+      "kind": "image"
+    },
+    "modules/about.lua": {
+      "sha256": "1640e8a6a997e20e6ec6fdcbe8fd2c4513c965f47343398302a529ca240cef44",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_defaults.lua": {
+      "sha256": "5d139acfeaaafeba93ccb41bc40ad86870e13be7c4710d980ff087f6e054ff43",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_functions.lua": {
+      "sha256": "aaea07612f061f0a0f4a1986396447cfe997da30d79a56d54fbee287ca094fbf",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_gui.lua": {
+      "sha256": "1215159acfd7baa2f2a936d72fb9b6637adf106c751ddeaaabbb05461362886d",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_gui_general.lua": {
+      "sha256": "9f676b1c8a7632d129e93a19e19249306b0f302ffdc67b145b8a5d09c6112a2f",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_gui_profiles.lua": {
+      "sha256": "4bb46db5788c8ac9236e99d2e9415f058f3d7e3a48bed1397c8336a16f1a7cb9",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_gui_situations.lua": {
+      "sha256": "c45ffbd539351abe208bdcb8d8b23a3a709e92d9aa5f0bad0aaaf860298bf430",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_gui_specifics.lua": {
+      "sha256": "ad3290cc27c0be6f3e277a95bda715ebf4a30967c1160cc465bb36ddaf34f8f0",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_logic_main.lua": {
+      "sha256": "302bc22e171023e8ac98e79e2f77f89604f263b296bd8ba5a1514ac1af851dfe",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_logic_situations.lua": {
+      "sha256": "e67b6807fcd824f35dd99e91e08f35d567ccb2285da2e2840570f94ffcfcffe5",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_main.lua": {
+      "sha256": "2c2d32d81c247cf899dcd5b18cd211e538a9187b26a3a761ce6cae70df86edce",
+      "kind": "text"
+    },
+    "modules/audio_volumes/av_profiles.lua": {
+      "sha256": "f4894dd9f49c0432b50dc3208b3b6440b3cca0889e34139d4d6f8e7940f79a18",
+      "kind": "text"
+    },
+    "modules/audio_volumes/sounds/achievmentsound1/conversion_log.txt": {
+      "sha256": "08aec2b375586efb4f7cd88e9217e3300bdfab08c7aba73c2166d2b0abf74d60",
+      "kind": "text"
+    },
+    "modules/audio_volumes/sounds/levelup2/conversion_log.txt": {
+      "sha256": "a8a8c35fc66eea63227a91680750afd024109c367a6b24eb326e111de61a91aa",
+      "kind": "text"
+    },
+    "modules/audio_volumes/sounds/sound_reference.md": {
+      "sha256": "310de471f2ec54c88567e7cf0b202de0c7187d9390365227fb45df30218a8e88",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_background.lua": {
+      "sha256": "4dea825900d5aa0ab09cc40bb446588dd8ecac67a8dec1006468979fc273b76a",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_debug_outlines.lua": {
+      "sha256": "0fdfd3939dbb6b4471aafd4c1d91db9153a77455ae442b0e07e6fe7dd14749eb",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_defaults.lua": {
+      "sha256": "c60894b5ce365d3175fedb32d0a34541fd9213965bda350e5f44555d905bcc74",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_frame_config.lua": {
+      "sha256": "9f1fccbe8e9508a7f161dd933c5dcf8b7ce812e32ea4eccce92b565cceacb585",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_functions.lua": {
+      "sha256": "5f7724881cce7984767b91a1a0d578cbf07905951630d9059bd500dfd64e060e",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_gui.lua": {
+      "sha256": "d1becaf2ebe8f92d0f3f59e027fb920e6de8edc5be07a0e8cfd4a0c6d10a2c67",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_gui_frame_builders.lua": {
+      "sha256": "64c3c9cc477fb4424bd67c95523b202fe080552e5ccbdda4915ab02ced49c094",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_gui_shared_options.lua": {
+      "sha256": "eeae86a9b80594cc9157e1fcc784170922721898704c06adf8c332426376cffd",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_gui_tree.lua": {
+      "sha256": "145fde99f5f981ea565f1d5db8877af25e9a72c8e0e9b151ee164976ff97bcce",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_icon_layout.lua": {
+      "sha256": "ee9a1a510a229825951630850f9d4ae12f89cfaab26ee051f548d80e11c4c550",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_learned_buffs.lua": {
+      "sha256": "d7b55645fc8382301125fb2179fb6e0fea1938791744f86d9a4c4ebc5b28e77b",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_logic_main.lua": {
+      "sha256": "c1714e2c18a52264aea850e25159c7b3e785c797c8ff805b1c62d8e51e64ee74",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_logic_native_visibility.lua": {
+      "sha256": "2ed9f1857dc48b635e06ba237e4fc6849b833e1ab1233c99ce5f6b18d8d4e3ca",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_logic_ticker.lua": {
+      "sha256": "6f41bc23b4aa6165e3d1e12cbf4cc0119177237644275e6c794c739c7b480a3f",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_main.lua": {
+      "sha256": "0eedef50283e1f7941954f7de014ba8d735b265a5a479a6b7bec113d4bcc9ad1",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_managed.lua": {
+      "sha256": "1ef436346ce255579b18602c214cb8528f14bbe21e4057d700108e68f983d87d",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_managed_cdm.lua": {
+      "sha256": "9b232c7ebc577d485a1b9974c69cdb696e002566aef40c28e4f3eacca199c9f6",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_managed_presets.lua": {
+      "sha256": "936dc94b604c8ab2c53f4bbe0d4f5f8d186c627a026e1af35b1c5ff47e0911b2",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_profiles.lua": {
+      "sha256": "aaf95c1e5b3cc33f67bf70fb91994176db8c79fd581ef1c114314164713c62bf",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_render.lua": {
+      "sha256": "2ee4b3d71d81fd101d0d4ddbcef576b18c399ee2362f64a83a5583466f3ffcc7",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_scan.lua": {
+      "sha256": "a41784a16fb45d8c93a21599aa85ec602e73860a86ba2b63f32af9236d2961a2",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_screen_grid.lua": {
+      "sha256": "dd207381d66ec13a421ecd922478e579e59e4e7dba40f367ba393813466d8667",
+      "kind": "text"
+    },
+    "modules/aura_frames/af_test_aura.lua": {
+      "sha256": "35268d86b855648c2c66f601a0a2c683414621b1a2f326fc2b5e5756e789776f",
+      "kind": "text"
+    },
+    "modules/chat_copy_sghetti/ccs_defaults.lua": {
+      "sha256": "7d68a557ac3ec047083680d104751c5b1e791633c176f0154aed43942d0ce08e",
+      "kind": "text"
+    },
+    "modules/chat_copy_sghetti/ccs_gui.lua": {
+      "sha256": "30ab1519ebefaed66851de1b191bd27fdaee6ce602e348ce2859e69db22b8bf5",
+      "kind": "text"
+    },
+    "modules/chat_copy_sghetti/ccs_logic_export.lua": {
+      "sha256": "96fadec88ed6e51af3313a387b0b9e1bf1d7fbbc89ef2296ac3dcab54502f263",
+      "kind": "text"
+    },
+    "modules/chat_copy_sghetti/ccs_main.lua": {
+      "sha256": "244fa8066020d1482f176a430e5cb6b7d48e90054f61430e9061563b1bcb5b4c",
+      "kind": "text"
+    },
+    "modules/objectives/ob_auto_collapse.lua": {
+      "sha256": "d95c223d3a805ccc26beec665085b9dd995f4f2dbde8fa5f44fa4051b6a80c71",
+      "kind": "text"
+    },
+    "modules/objectives/ob_background.lua": {
+      "sha256": "2f7c22d37bb96d942ec70338cd3d33a9256a944ee65ad7a7facebb5f972fb71e",
+      "kind": "text"
+    },
+    "modules/objectives/ob_defaults.lua": {
+      "sha256": "9384e7580914fb301ca25310190ad1965c8a138be76ee806ebe62352293197c8",
+      "kind": "text"
+    },
+    "modules/objectives/ob_gui.lua": {
+      "sha256": "2b4d46f391427a9eb145a56e0e83bb4dfe7085156dfae96906010508db42684b",
+      "kind": "text"
+    },
+    "modules/objectives/ob_main.lua": {
+      "sha256": "93d5629fb8184004566506651cdeee28a1f7af73315e90f48500687589e5a94f",
+      "kind": "text"
+    },
+    "modules/objectives/ob_position.lua": {
+      "sha256": "711b1bf69837b753ec300d3fdaaaa5842839f75a607e10d16521575cec5133ce",
+      "kind": "text"
+    },
+    "modules/objectives/ob_profiles.lua": {
+      "sha256": "0b8f9ee7f62eca9021c85bb8cba7cb016073d08debd07d6e60e9dd9b8088e52a",
+      "kind": "text"
+    },
+    "modules/objectives/ob_section_count.lua": {
+      "sha256": "0219116ebf4425796d298b0dd1f843d51521e0bd70ec49cb6a141922029621e6",
+      "kind": "text"
+    },
+    "modules/player_frame/pf_defaults.lua": {
+      "sha256": "4de2428a2cf40699cd0e24986621067b5475812d421ed0f4875568b0327f5a43",
+      "kind": "text"
+    },
+    "modules/player_frame/pf_fade.lua": {
+      "sha256": "675b61e931489929200d0c98a20102c4d1a656c474df43c26135f97c6097316f",
+      "kind": "text"
+    },
+    "modules/player_frame/pf_gui.lua": {
+      "sha256": "5bbe81aab0e0f16ba27df42b0f6575687264fa44ebbc3a4be0c31664eb1717ea",
+      "kind": "text"
+    },
+    "modules/player_frame/pf_main.lua": {
+      "sha256": "dac68bf33f2834febd82059d86186f9375617cac8629ef62323844e8da3eb774",
+      "kind": "text"
+    },
+    "modules/settings/st_defaults.lua": {
+      "sha256": "2484755f3f52937511237d039ad400c7319fed501ce020bf0b8d5b29fd019a22",
+      "kind": "text"
+    },
+    "modules/settings/st_gui.lua": {
+      "sha256": "1762cc16e255240839c4b0fe3721fb78f5a256c8aa66e389339a05ff68c250c7",
+      "kind": "text"
+    },
+    "modules/settings/st_main.lua": {
+      "sha256": "8d9ea59ce0be2a670d54b0c2755fae5293b36381dd9b32789215b3d3f01a6cf5",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_bar.lua": {
+      "sha256": "280776ce7545580023ceaf6cfce95bc4ec7eb2acc8ae6b2cc83480b1111b5f6b",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_defaults.lua": {
+      "sha256": "fc027d71f0f3af99109fdaf348378f947f21a8f375e05e10d60237f13ff95f8c",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_fade.lua": {
+      "sha256": "fe51d216f7dbee9ed4b4d91eaa68635f4ae3b9ea810a76cafd80fd2dd75ed3b7",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_gui.lua": {
+      "sha256": "5c418169020a1f2f8966c7e39c482b3062cd7c6ddb86bc1c29d0b6b9a7c33052",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_gui_tabs.lua": {
+      "sha256": "874e649ae2842e23fa7986d7164ea0bf455c27db13cca5c02de5a9870aa8c67c",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_main.lua": {
+      "sha256": "8d80b64a3dc660e03b4f07e35d94938d5d37f0aa97e6a1ed31b43899356b3843",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_profiles.lua": {
+      "sha256": "8f898262c80bb260aa3158c3dc6de975f93e91667ab8492e7f8ae4ccafbc5b2f",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_state.lua": {
+      "sha256": "70b7e1caf66464c2f1e8173c56e5273201f02c7b21943eeaa84624e0bd4af9ca",
+      "kind": "text"
+    },
+    "modules/skyriding_vigor/sv_styles.lua": {
+      "sha256": "af8862af5eb9a573387ccd8d6c2bd2d28751925feabe8468dec3eff8023c3cbc",
+      "kind": "text"
+    },
+    "release_tests_asrun.md": {
+      "sha256": "b420c0dc97851f1a6b6df343c69ef77054a596e6dd2ab0ff54cbdf543d9777ab",
+      "kind": "text"
+    },
+    "sources.md": {
+      "sha256": "f964f259cd8ccfbc8c0f9bd666fb9383390044a47ffe694e7edf3ac3cfc3336a",
+      "kind": "text"
+    },
+    "libs/THIRD_PARTY_NOTICES.md": {
+      "sha256": "21b7e29a3332ea7990a013585babe3d5ffeb5fcf96a69b8b8e9c5126dd01b1ae",
+      "kind": "text"
+    }
+  },
+  "comparisonVerification": {
+    "unchangedPayload": "matched all 104 reviewed files",
+    "isolatedFixture": "added, changed, and removed files detected; audio/font exclusions respected; real addon files untouched",
+    "environment": "pip check: no broken requirements"
+  },
+  "lastChangedContentReview": {
+    "date": "2026-11-08",
+    "files": [
+      "release_tests_asrun.md"
+    ],
+    "result": "Reviewed the user-reorganized requirement sources and the E1-to-B2 source-label change throughout the as-run. Source wording/grouping, link destination, test criteria, checkbox states, and Notes preserved; no content-suitability issue."
+  }
+}

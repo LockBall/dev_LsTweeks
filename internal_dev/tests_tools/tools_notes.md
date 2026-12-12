@@ -5,6 +5,7 @@ Durable notes for fixing Codex shell execution, local tool checks, Ketho/LuaLS d
 
 
 ## Table of Contents
+- [Content Review Decoders](#content-review-decoders)
 - [Known Good State](#known-good-state)
 - [Codex Shell Fix](#codex-shell-fix)
 - [Shell Verification](#shell-verification)
@@ -307,3 +308,12 @@ Manual diagnostics command from the repo root:
 ```
 
 Expected Audio Volumes behavior as of 2026-07-03: verified `C_Sound.PlaySound(soundKitID, "SFX")` string-channel call sites use narrow inline `---@diagnostic disable-next-line: param-type-mismatch` suppressions. If similar warnings reappear, check `audio_volumes.md` `## Ketho / LuaLS` before changing the playback path.
+
+## Content Review Decoders
+The text/image baseline review uses the existing project .venv (Python 3.13.7), Pillow 12.2.0 for PNG/TGA/BLP, and resvg_py 0.5.0 with resvg 0.48.1 for SVG-to-PNG rendering. The default system Python lacked Pillow; the project venv decoded all five raster/game images successfully. Windows system fonts were enabled for SVG rendering; the three source SVGs contain shapes/text only, without embedded/external images, scripts, or event handlers. All three rendered previews were visually inspected.
+
+resvg_py was added November 5, 2026 as a development-only wheel from official PyPI, pinned to 0.5.0. Install command: `.venv/Scripts/python.exe -m pip install --index-url https://pypi.org/simple --only-binary=:all: --no-cache-dir resvg_py==0.5.0`. The installed Windows x64 cp310-abi3 wheel SHA256 is 1f6b8956c4143dbfe107bcd35799d0dfd778a40a8cd537893c0bf489898a6c3c. [Package source](https://pypi.org/project/resvg_py/0.5.0/) and [renderer API](https://resvg-py.readthedocs.io/en/latest/api.html).
+
+Installation TEMP/TMP and preview outputs used a dedicated run under ignored internal_dev/scratch, then were removed; no system Python/global tool change or addon dependency was introduced. Retain this setup/provenance and the baseline conclusions, not successful install logs or rendered copies. Before reusing/upgrading decoders, verify required formats and record actual versions, successful decoding, and any fallback/limitation. Do not mark an image reviewed if decoding fails or only some frames/layers were inspected.
+
+Inspection calls: `PIL.Image.open(path).load()` decoded the raster/game formats; `resvg_py.svg_to_bytes(svg_path=..., width=..., height=...)` rendered SVG originals to disposable PNG previews. Review all animation frames when present. The development environment passed `python -m pip check` after the renderer install.

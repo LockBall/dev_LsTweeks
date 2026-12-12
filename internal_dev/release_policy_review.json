@@ -1,0 +1,26 @@
+{
+  "reviewedAt": "2026-11-05T20:40:29.811106+00:00",
+  "fingerprint": "c27241b6a77bd35ae77294b862220691605ad3e480501d163c2b58544218d9f0",
+  "sources": {
+    "submission": {
+      "url": "https://support.curseforge.com/support/solutions/articles/9000197241-creating-and-submitting-a-project",
+      "sha256": "f95c916054b88b845562f867cc4b075c90445d92d614c9342513fa5300bd72bc"
+    },
+    "page_guidance": {
+      "url": "https://support.curseforge.com/support/solutions/articles/9000199552-project-submission-guide-and-tips",
+      "sha256": "c985907980969be5bba2a6fae21a0407601e5855e711d3272a388e9d5fece8ce"
+    },
+    "moderation": {
+      "url": "https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies",
+      "sha256": "72165a441d43e49fd7ae752b135038715ad54805631a9cb10dbaa9493f4fe73a"
+    },
+    "wow_flavors": {
+      "url": "https://support.curseforge.com/support/solutions/articles/9000209856-multi-toc-for-world-of-warcraft-addons",
+      "sha256": "f99372b05c78dcd4c260be7fabc198834a832d3c1a29df4cd77589ac65219b9c"
+    },
+    "blizzard_policy": {
+      "url": "https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642",
+      "sha256": "1e43e79f6b323e70b6f407cd486afad672a87c9c9b82c9d1878ab8f7d79d6aa4"
+    }
+  }
+}
