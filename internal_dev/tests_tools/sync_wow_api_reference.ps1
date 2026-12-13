@@ -5,6 +5,7 @@ param(
     [string]$Channel = "live",
 
     [switch]$StatusOnly,
+    [switch]$ValidateOnly,
 
     [switch]$CompactStatus,
 
@@ -45,6 +46,11 @@ $config = @{
 }
 # Alternate channels and disposable fixture caches never advance the project's live pins.
 if ($Channel -eq 'live' -and !$SourceRepository -and !$CacheDirectory) {
+    if ($Accept) {
+        $comparison = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'internal_dev/scratch/retail_changes.json') | ConvertFrom-Json
+        if (!$comparison.candidate -or !$comparison.passed) { throw 'A successful candidate assessment is required.' }
+        $config.ReviewedInputs = $comparison.annotations
+    }
     $config.PinFile = Join-Path $repoRoot 'internal_dev/working_docs/update_reviews/reviewed_sources.json'
 }
 foreach ($key in 'CacheDirectory','TocFile') {

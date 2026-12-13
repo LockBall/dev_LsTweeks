@@ -37,7 +37,7 @@ Start here for a new coding-agent session. This file is the lead-in, not the pro
 | Public Audio Volumes behavior, names, or terminology | `LsTweeks/ADDON_GUIDE.md` `### Audio Volumes` via `doc_section.ps1` |
 | Public Settings behavior, names, or terminology | `LsTweeks/ADDON_GUIDE.md` `### Settings` via `doc_section.ps1` |
 | Full public capability overview across modules, or unclear which module a README request routes to | `LsTweeks/ADDON_GUIDE.md` `## Modules` via `doc_section.ps1`, then the matching row above |
-| Retail patch assessment or compatibility update | [Update workflow](../update_reviews/update_workflow.md) and matching patch review. The live assessment includes the session refresh. |
+| Retail patch assessment or compatibility update | [Update workflow](../update_reviews/update_workflow.md) and [living tracker](../retail_compatibility.md). The live assessment includes the session refresh. |
 | Focused active review or follow-up | Matching `ToDo/` note |
 | Raw WoW Lua error export (including a directed `ToDo/new_issue.txt`) | First run `condense_lua_errors.ps1 -Path <error-export.txt>` from `code_map.md` `## Fast Commands`; use raw locals only for follow-up |
 | Tool, LuaLS, packaging, or sandbox problem | `internal_dev/tests_tools/tools_notes.md` |
@@ -59,6 +59,7 @@ Start here for a new coding-agent session. This file is the lead-in, not the pro
 - Apply calibrated skepticism to repository memory: treat it as evidence-backed working knowledge, not absolute truth. Use `project.md` `### Key WoW APIs And Lessons` `Evidence posture` to distinguish observation, inference, assumption, and history; revisit a claim only when a defined trigger appears, and otherwise avoid re-litigating stable evidence. When a request conflicts with a rule, examine what the rule protects, whether that applies, and what verification would justify an exception. Prohibitions backed by live incident logs deserve the most caution but still change when stronger evidence arrives; update the owning doc when they do. Tooltip evidence is owned in `functions/tooltip.md` `## Incident Evidence`.
 - Preserve user changes. Do not revert unrelated edits while cleaning, refactoring, or packaging.
 - After significant changes, provide a concise git commit message.
+- Leave commits and pushes to the user unless explicitly requested. When asked to commit and push, do both using the user's configured Git identity. Keep all assistant and tool attribution out of repository content, commit messages, trailers and metadata. Never add co-author credits, generated-by notices or hidden attribution.
 - When suggesting a commit message, provide one complete combined message for the current work batch unless the user explicitly asks for multiple separate commits or alternatives. Do not show both a short and long option.
 - Do not use apostrophes in suggested commit messages; they break the user's commit command quoting.
 - HARD GATE: before editing, creating, or reorganizing any markdown under `working_docs/` or `proj_mem/`, read `project.md` `### Documentation Rules` first. Code sessions usually end with doc/memory updates; this gate applies then too.
@@ -66,6 +67,7 @@ Start here for a new coding-agent session. This file is the lead-in, not the pro
 
 
 ## Engineering Rules
+- Simplify during implementation. Identify the concrete need and its existing owner first. Reuse or remove before adding a tool, document or abstraction. Ask what maintenance will accumulate over twenty updates. Keep one source for each decision, link to it elsewhere and let Git retain history. Before handoff, remove superseded paths and verify that repeating the workflow creates no unnecessary files or edits.
 - Before adding a nil guard, fallback, `or {}`, helper alias, method probe, or `pcall`, classify the dependency with `project.md` `### Deterministic Ownership And Optionality`. Required internal contracts use one direct path and fail visibly; tests must model that contract instead of weakening it.
 - Keep defaults, category metadata, timing buckets, layout constants, and source-specific rules owned in one place.
 - For a setting family with multiple variants or consumers, define one canonical schema and derive defaults, UI bindings, runtime lookup, reset/profile fields, and generated tests from it. Keep one small independent product-contract assertion so omitting a variant from the schema itself still fails.

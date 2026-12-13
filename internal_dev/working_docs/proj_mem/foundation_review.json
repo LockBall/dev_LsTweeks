@@ -18,7 +18,7 @@
     {
       "scope": "environments/wow/check_release_policies.py",
       "disposition": "deferred",
-      "reason": "Review exclusive staging and linked-path checks with packaging fixtures before changing release tooling. Tracked in the Retail 12.1.7 review."
+      "reason": "Review exclusive staging and linked-path checks with packaging fixtures before changing release tooling. Tracked as R4 in retail_compatibility.md."
     },
     {
       "scope": "environments/powershell",

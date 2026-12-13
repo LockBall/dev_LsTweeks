@@ -15,6 +15,21 @@ function Get-RelativePath {
     return ($relative -replace "\\", "/")
 }
 
+function Get-ProjectLuaFiles {
+    param([string]$Directory)
+
+    $excluded = @(
+        "LsTweeks/libs", "releases", "internal_dev/scratch",
+        "internal_dev/tests_tools/.wow-api-source", "internal_dev/tests_tools/lua_checks"
+    )
+    Get-ChildItem -LiteralPath $Directory -File -Filter "*.lua" |
+        Where-Object { (Get-RelativePath $_.FullName) -ne "internal_dev/working_docs/SoundKitConstants.lua" }
+    foreach ($child in Get-ChildItem -LiteralPath $Directory -Directory) {
+        if ($child.LinkType -or (Get-RelativePath $child.FullName) -in $excluded) { continue }
+        Get-ProjectLuaFiles $child.FullName
+    }
+}
+
 function Get-LuaFiles {
     if ($Path -and $Path.Count -gt 0) {
         foreach ($item in $Path) {
@@ -31,18 +46,7 @@ function Get-LuaFiles {
         return
     }
 
-    Get-ChildItem -LiteralPath $repoRoot -Recurse -File -Filter "*.lua" |
-        Where-Object {
-                $relative = Get-RelativePath $_.FullName
-                -not (
-                    $relative -like "LsTweeks/libs/*" -or
-                    $relative -like "releases/*" -or
-                    $relative -like "internal_dev/scratch/*" -or
-                    $relative -like "internal_dev/tests_tools/.wow-api-source/*" -or
-                    $relative -like "internal_dev/tests_tools/lua_checks/*" -or
-                    $relative -eq "internal_dev/working_docs/SoundKitConstants.lua"
-                )
-        }
+    Get-ProjectLuaFiles $repoRoot
 }
 
 function Get-RegionName {

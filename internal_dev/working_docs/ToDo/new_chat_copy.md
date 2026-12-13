@@ -63,4 +63,4 @@ ChatCopySghetti was introduced in 00.24.00. In-game acceptance continues on 00.2
 
 
 ## 2. In-Game Acceptance
-Use the [shared ChatCopySghetti checklist](retail_acceptance.md#2-chatcopysghetti). The native comparison was retired by user decision. After acceptance, consolidate durable findings and retire this implementation note. Publication remains separate.
+Use the [shared ChatCopySghetti checklist](../retail_compatibility.md#2-chatcopysghetti). The native comparison was retired by user decision. After acceptance, consolidate durable findings and retire this implementation note. Publication remains separate.

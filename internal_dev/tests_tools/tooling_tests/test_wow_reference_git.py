@@ -29,7 +29,7 @@ def annotations(cache, origin, sha):
     for name in ('ketho-live', 'framexml-annotations-live'):
         git(cache, 'clone', '-q', str(origin), name)
     core = cache / 'ketho-live/Annotations/Core'
-    for file in ('Data/Enum.lua', 'Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua'):
+    for file in ('Blizzard_APIDocumentationGenerated/CooldownViewerDocumentation.lua', 'Data/Enum.lua', 'Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua'):
         path = core / file
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(sha)
@@ -45,6 +45,15 @@ def annotations(cache, origin, sha):
 
 # region LIFECYCLE
 class WorktreeTest(unittest.TestCase):
+    def test_annotation_sources(self):
+        for branch in ('live', 'ptr'):
+            result = subprocess.check_output(['pwsh.exe', '-NoProfile', '-Command',
+                f". '{tools / 'wow_reference_git.ps1'}'; Get-WowAnnotationSources {branch} | ConvertTo-Json"])
+            sources = json.loads(result)
+            self.assertEqual(sources['generatorCommit']['Branch'], 'master')
+            for key in ('frameXmlCommit', 'blizzardResourcesCommit'):
+                self.assertEqual(sources[key]['Branch'], branch)
+
     def test_annotation_options_from_standalone_copy(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

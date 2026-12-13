@@ -8,7 +8,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from wow_api_diff import compare, git
 
@@ -16,9 +16,10 @@ TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
 ADDON = ROOT / "LsTweeks"
 CACHE = TOOLS / ".wow-api-source"
-REVIEWS = ROOT / "internal_dev/working_docs/update_reviews"
+DOCS = ROOT / "internal_dev/working_docs"
+TRACKER = DOCS / "retail_compatibility.md"
 PACK = TOOLS / "packaging"
-OUTPUT = ROOT / "internal_dev/scratch/retail"
+CHANGES = ROOT / "internal_dev/scratch/retail_changes.json"
 PS = ["pwsh.exe", "-NoProfile", "-File"]
 
 # region INPUTS
@@ -34,30 +35,12 @@ def run(*args):
     return proc.stdout.strip()
 
 
-def reference(cache):
-    state = read(cache / "sync-state-live.json")
-    ann = read(cache / "annotation-state-live.json")
-    repo = cache / "live"
-    if state["channel"] != "live" or ann["channel"] != "live" or ann["sourceCommit"] != state["sourceCommit"]:
-        raise ValueError("Live source and annotation receipts differ")
-    for name, commit in (("live", "sourceCommit"), ("ketho-live", "generatorCommit"),
-                         ("framexml-annotations-live", "frameXmlCommit")):
-        if git(cache / name, "rev-parse", "HEAD").decode().strip() != ann[commit]:
-            raise ValueError(name + " differs from receipt")
-    if git(repo, "status", "--porcelain"):
-        raise ValueError("UI source contains local changes")
-    if not Path(ann["corePath"], "Blizzard_APIDocumentationGenerated/CooldownViewerDocumentation.lua").is_file():
-        raise ValueError("Generated annotations unavailable")
-    build = state["sourceVersion"]
-    if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", build) or build != (repo / "version.txt").read_text().strip():
-        raise ValueError("Invalid or stale source version")
-    major, minor, patch, _ = build.split(".")
-    if str(state["sourceInterface"]) != f"{major}{int(minor):02}{int(patch):02}":
-        raise ValueError("Source interface differs from build")
-    return state, ann
+def reference():
+    result = json.loads(run(*PS, TOOLS / "sync_wow_api_reference.ps1", "-Channel", "live", "-ValidateOnly"))
+    return result["source"], result["annotations"], result["declared"]
 
 
-def versions(addon, interface):
+def versions(addon, interface, declared):
     toc = (addon / "LsTweeks.toc").read_text()
     def field(text, pattern):
         match = re.search(pattern, text, re.M)
@@ -67,10 +50,9 @@ def versions(addon, interface):
     version = field(toc, r"^## Version: (.+)$")
     log = field((addon / "CHANGELOG.md").read_text(encoding="utf-8"), r"^## (\d+\.\d+\.\d+) - ")
     record = field((addon / "release_tests_asrun.md").read_text(encoding="utf-8"), r"^Release version: (.+)$")
-    interfaces = field(toc, r"^## Interface: (.+)$")
     if not version == log == record:
         raise ValueError(f"TOC {version}, changelog {log}, as-run {record}")
-    if str(interface) not in re.split(r",\s*", interfaces):
+    if not declared:
         raise ValueError(f"Interface {interface} undeclared in {version}")
     return f"{version}, interface {interface} declared"
 
@@ -106,17 +88,6 @@ def library(item, offline):
 # endregion INPUTS
 
 # region REVIEW
-def create_review(directory, build, base, target, summary):
-    patch = build.rsplit(".", 1)[0]
-    path = directory / ("wow_" + patch.replace(".", "_") + ".md")
-    if not path.exists():
-        template = (directory / "review_template.md").read_text(encoding="utf-8")
-        with path.open("x", encoding="utf-8", newline="\n") as stream:
-            stream.write(template.format(patch=patch, build=build, target=target, base=base,
-                                         summary=summary))
-    return path
-
-
 def describe(result):
     counts = Counter(x["status"] for x in result["api"])
     matches = [x for x in result["api"] if x["candidates"]]
@@ -137,46 +108,63 @@ def describe(result):
     return "\n".join(lines)
 
 
-def publish(folder, run_dir):
-    # Python temp directories have private Windows ACLs. Write new files in
-    # a normal directory so the workspace's existing permissions apply.
-    staging = run_dir.with_name(run_dir.name + ".partial")
-    staging.mkdir()
-    for name in ("changes.json", "summary.txt"):
-        with (staging / name).open("xb") as output:
-            output.write((folder / name).read_bytes())
-    staging.rename(run_dir)
+def replace_file(path, content):
+    # Stage beside the destination so normal workspace permissions apply on Windows.
+    temp = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    stream = temp.open("xb")
+    try:
+        with stream:
+            stream.write(content)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def update_status(path, lines):
+    start = b"<!-- retail-status:start -->"
+    end = b"<!-- retail-status:end -->"
+    original = path.read_bytes()
+    if original.count(start) != 1 or original.count(end) != 1 or original.index(start) >= original.index(end):
+        raise ValueError("Expected one ordered pair of retail status markers")
+    prefix, _, rest = original.partition(start)
+    _, _, suffix = rest.partition(end)
+    block = "".join(f"- {line}\n" for line in lines).encode("utf-8")
+    updated = prefix + start + b"\n" + block + end + suffix
+    if updated != original:
+        replace_file(path, updated)
 
 
 def main(args):
-    results, errors = [], []
-    def check(label, action):
+    errors = []
+    evidence = {}
+    status = []
+
+    def check(label, action, success=None):
         print("Checking " + label, flush=True)
         try:
             value = action()
+            if success:
+                value = success
             line = f"{label}: {value}"
-            ok = True
         except (OSError, IndexError, TypeError, RuntimeError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
             errors.append(label)
             line = f"{label} needs attention: {exc}"
-            ok = False
+            value = None
         print(line, flush=True)
-        results.append(line)
-        return ok
+        return value
 
     offline = args.offline
     stamp = datetime.now(timezone.utc).isoformat()
-    results.append(stamp + (" offline, cached references" if offline else " live refresh"))
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    mode = "offline replay" if offline else "live refresh"
     refreshed = offline or check("Live refresh", lambda: run(*PS, TOOLS / "sync_wow_api_reference.ps1",
-        "-Channel", "live", "-AllowInterfaceMismatch") and "completed")
+        "-Channel", "live", "-AllowInterfaceMismatch"), "completed")
     candidate = CACHE / "candidate-live"
     cache = candidate if (candidate / "live").is_dir() else CACHE
 
     def assess():
-        state, ann = reference(cache)
+        state, ann, declared = reference()
         target = state["sourceCommit"]
-        pins = read(REVIEWS / "reviewed_sources.json")
+        pins = read(DOCS / "update_reviews" / "reviewed_sources.json")
         active = git(CACHE / "live", "rev-parse", "HEAD").decode().strip()
         if active != pins["reviewed"]:
             raise ValueError("Active source differs from the project checkpoint")
@@ -187,47 +175,61 @@ def main(args):
         result["activeCommit"] = active
         result["candidate"] = cache == candidate
         summary = describe(result)
-        result["annotations"] = {k: v for k, v in ann.items() if k.endswith("Commit")}
+        result["annotations"] = {k: v for k, v in ann.items() if k.endswith("Commit") or k == "wrapperHash"}
         result["assessment"] = stamp
         result["refreshed"] = state["refreshedAtUtc"]
-        (folder / "changes.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-        review = create_review(REVIEWS, state["sourceVersion"], result["before"]["commit"], target, summary)
-        check("Metadata", lambda: versions(ADDON, state["sourceInterface"]))
+        result["mode"] = mode
+        evidence.update(result)
         role = "candidate" if cache == candidate else "active"
-        return f"{review.name}, {role} {target} refreshed {state['refreshedAtUtc']}\n{summary}"
+        metadata = check("Metadata", lambda: versions(ADDON, state["sourceInterface"], declared))
+        status.extend([
+            (f"Active reference `{active[:8]}`. " if cache == candidate else "") +
+            f"Assessed {role} build {state['sourceVersion']} "
+            f"(`{target[:8]}`) against {result['before']['version']} (`{result['before']['commit'][:8]}`).",
+            f"Addon {metadata}." if metadata else f"Review addon metadata for interface {state['sourceInterface']}.",
+        ])
+        return f"{role} {target}\n{summary}"
 
-    # Publish both files together without replacing reports owned by another Windows account.
-    run_dir = OUTPUT / (stamp.replace(":", "-").split("+")[0] + "Z")
-    with TemporaryDirectory(dir=OUTPUT) as tmp:
-        folder = Path(tmp)
-        compared = refreshed and check("Comparison", assess)
-        def foundation():
-            status = run(*PS, TOOLS / "foundation_update_status.ps1", "-Root", ".",
-                         "-ManifestFile", "internal_dev/working_docs/proj_mem/foundation_review.json", "-MaxPaths", "50")
-            if not status.startswith(("Foundation update check: current.", "Foundation update check: no-applicable-changes.")):
-                raise ValueError(status)
-            return status
-        check("Foundation", foundation)
-        def libraries():
-            for item in read(PACK / "library_review_baseline.json")["libraries"]:
-                check(item["name"], lambda: library(item, offline))
-            return "inventory checked"
-        check("Library inventory", libraries)
-        check("Policies", lambda: run(sys.executable, PACK / "check_release_policies.py", "--root", ".",
-                                      *([] if offline else ["--refresh"])).splitlines()[-3])
-        check("Project tests", lambda: " ".join(run(*PS, TOOLS / "check_fast.ps1", "-AllTests").splitlines()[-2:]))
-        if compared:
-            options = ["-Candidate"] if cache == candidate else []
-            check("LuaLS", lambda: run(*PS, TOOLS / "lua_checks/kethos/run_luals_ketho.ps1", *options).splitlines()[-1])
-        else:
-            results.append("Comparison or refresh incomplete. LuaLS skipped.")
-        results.append("Needs attention: " + ", ".join(errors) if errors else "Automated checks finished. Review findings manually.")
-        (folder / "summary.txt").write_text("\n\n".join(results) + "\n", encoding="utf-8")
-        if not compared:
-            (folder / "changes.json").write_text(json.dumps({"error": "No validated comparison", "assessment": stamp}), encoding="utf-8")
-        publish(folder, run_dir)
-    print(f"Evidence: {run_dir}. Use changes.json only after a successful comparison.")
+    compared = refreshed and check("Comparison", assess)
+
+    def foundation():
+        info = json.loads(run(*PS, TOOLS / "foundation_update_status.ps1", "-Root", ".",
+                              "-ManifestFile", "internal_dev/working_docs/proj_mem/foundation_review.json", "-AsJson"))
+        message = f"{info['status']}. {info['message']}"
+        if info["status"] not in ("current", "no-applicable-changes"):
+            raise ValueError(message)
+        return message
+
+    check("Foundation", foundation)
+
+    def libraries():
+        for item in read(PACK / "library_review_baseline.json")["libraries"]:
+            check(item["name"], lambda: library(item, offline))
+        return "inventory checked"
+
+    check("Library inventory", libraries)
+    check("Policies", lambda: run(sys.executable, PACK / "check_release_policies.py", "--root", ".",
+                                  *([] if offline else ["--refresh"])))
+    check("Project tests", lambda: run(*PS, TOOLS / "check_fast.ps1", "-AllTests"), "passed")
+    if compared:
+        options = ["-Candidate"] if cache == candidate else []
+        check("LuaLS", lambda: run(*PS, TOOLS / "lua_checks/kethos/run_luals_ketho.ps1", *options), "passed")
+    else:
+        print("Comparison or refresh incomplete. LuaLS skipped.")
+        evidence = {"error": "No validated comparison", "assessment": stamp, "mode": mode}
+        print("Last valid assessment in the compatibility document remains unchanged.")
+    CHANGES.parent.mkdir(parents=True, exist_ok=True)
+    if compared:
+        checks = [f"{name} {'failed' if name in errors else 'passed'}" for name in ("Project tests", "LuaLS")]
+        status.append(". ".join(checks) + ".")
+        check("Compatibility document", lambda: update_status(TRACKER, status), TRACKER.name)
+    if errors:
+        print("Needs attention: " + ", ".join(errors))
     blocking = [e for e in errors if e != "Foundation"]
+    evidence["passed"] = bool(compared) and not blocking
+    replace_file(CHANGES, json.dumps(evidence, indent=2).encode("utf-8"))
+    if compared:
+        print(f"Latest comparison: {CHANGES}")
     return int(bool(blocking))
 # endregion REVIEW
 

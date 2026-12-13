@@ -31,7 +31,11 @@ $product = switch ($Channel) {
     "live" { "wow" }
     "ptr" { "wowt" }
 }
-$frameXmlBranch = $Channel
+. (Join-Path $PSScriptRoot 'wow_reference_git.ps1')
+$sources = Get-WowAnnotationSources $Channel
+$generatorSource = $sources.generatorCommit
+$resourcesSource = $sources.blizzardResourcesCommit
+$frameSource = $sources.frameXmlCommit
 
 function Invoke-NativeCapture {
     param(
@@ -193,20 +197,20 @@ if (-not (Test-Path -LiteralPath $cacheRoot)) {
 Write-Output "==> Refreshing Ketho generator source"
 if (-not (Test-Path -LiteralPath $generatorRoot)) {
     Invoke-NativeCapture -Command "git" -Arguments @(
-        "clone", "--filter=blob:none", "--sparse", "--depth", "1", "--single-branch", "--branch", "master",
-        "https://github.com/Ketho/vscode-wow-api.git", $generatorRoot
+        "clone", "--filter=blob:none", "--sparse", "--depth", "1", "--single-branch", "--branch", $generatorSource.Branch,
+        "https://github.com/$($generatorSource.Repo).git", $generatorRoot
     ) | Out-Null
 }
 elseif (-not (Test-Path -LiteralPath (Join-Path $generatorRoot ".git"))) {
     throw "Managed Ketho path is not a Git checkout: $generatorRoot"
 }
 $generatorOrigin = @(Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "remote", "get-url", "origin"))[0]
-if (($generatorOrigin.TrimEnd("/") -replace "\.git$", "") -ne "https://github.com/Ketho/vscode-wow-api") {
+if (($generatorOrigin.TrimEnd("/") -replace "\.git$", "") -ne "https://github.com/$($generatorSource.Repo)") {
     throw "Unexpected Ketho generator origin '$generatorOrigin' at $generatorRoot"
 }
 $generatorBranch = @(Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "branch", "--show-current"))[0]
-if ($generatorBranch -ne "master") {
-    throw "Ketho generator checkout is on '$generatorBranch', expected 'master': $generatorRoot"
+if ($generatorBranch -ne $generatorSource.Branch) {
+    throw "Ketho generator checkout is on '$generatorBranch', expected '$($generatorSource.Branch)': $generatorRoot"
 }
 Invoke-NativeCapture -Command "git" -Arguments @(
     "-C", $generatorRoot, "sparse-checkout", "set", "--cone", "Annotations/Core", "luasrc", "wowdoc"
@@ -219,13 +223,13 @@ foreach ($change in $generatorChanges) {
         throw "Unexpected local change in the managed Ketho generator checkout: $change"
     }
 }
-Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "fetch", "origin", "master") | Out-Null
-$generatorCommit = @(Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "rev-parse", "origin/master"))[0]
+Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "fetch", "origin", $generatorSource.Branch) | Out-Null
+$generatorCommit = @(Invoke-NativeCapture -Command "git" -Arguments @("-C", $generatorRoot, "rev-parse", "origin/$($generatorSource.Branch)"))[0]
 
 Write-Output "==> Refreshing FrameXML annotations"
-$frameXmlCommit = Sync-CleanCheckout -Path $frameXmlRoot -Repository "https://github.com/NumyAddon/FramexmlAnnotations.git" -Branch $frameXmlBranch
+$frameXmlCommit = Sync-CleanCheckout -Path $frameXmlRoot -Repository "https://github.com/$($frameSource.Repo).git" -Branch $frameSource.Branch
 $sourceCommit = Get-GitCommit -Path $sourceRoot
-$resourcesCommit = Get-RemoteCommit -Repository "https://github.com/Ketho/BlizzardInterfaceResources.git" -Branch $Channel
+$resourcesCommit = Get-RemoteCommit -Repository "https://github.com/$($resourcesSource.Repo).git" -Branch $resourcesSource.Branch
 $wrapperHash = (Get-FileHash -LiteralPath $wrapperPath -Algorithm SHA256).Hash.ToLowerInvariant()
 
 $state = Get-AnnotationState
@@ -261,7 +265,7 @@ Write-Output "==> Preparing exact BlizzardInterfaceResources inputs"
 $resourcesDirectory = Join-Path $resourceRoot "Resources"
 New-Item -ItemType Directory -Path $resourcesDirectory -Force | Out-Null
 foreach ($fileName in @("LuaEnum.lua", "CVars.lua")) {
-    $url = "https://raw.githubusercontent.com/Ketho/BlizzardInterfaceResources/$resourcesCommit/Resources/$fileName"
+    $url = "https://raw.githubusercontent.com/$($resourcesSource.Repo)/$resourcesCommit/Resources/$fileName"
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile (Join-Path $resourcesDirectory $fileName)
 }
 

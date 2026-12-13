@@ -44,7 +44,7 @@ Shared memory for coding agents. Keep this file concise and durable: architectur
 - Durable changes: update the owning project, module, or shared-function memory for architecture, defaults, APIs, or debugging lessons.
 - Session start: read `agent_start.md` first, then `### Active Compatibility Sentinel`, offline WoW API reference status, and only `code_map.md` `## Read-In Shortcuts`; `code_map.md` owns targeted routing, validation commands, and source-outline routing.
 - Internal docs: `internal_dev/`.
-- Keep permanent [Retail patch reviews](../update_reviews/update_workflow.md) under `working_docs/update_reviews/`, durable project/module/function memory in `proj_mem/` and active tasks in `ToDo/`.
+- Track Retail issues across builds in [Retail compatibility](../retail_compatibility.md). Keep durable project and module knowledge in `proj_mem/` and other active tasks in `ToDo/`.
 - Completed feature facts are consolidated into this file or the relevant module memory; do not create separate completed-feature notes unless a new active review explicitly needs temporary handoff context.
 - Before closing a resolved review finding, decide whether its cause or fix pattern can recur outside the module. Put unresolved work in a focused `ToDo/` note immediately; keep only durable generalized lessons in this file.
 - Public addon docs: markdown under LsTweeks/; repository README.md introduces development.
@@ -123,9 +123,7 @@ Read this section before editing, creating, or reorganizing any doc/memory markd
 
 ## Project Overview
 ### Active Compatibility Sentinel
-- `LsTweeks.toc` declares Retail through 12.1.7 (120107) and retains earlier interfaces. Live review target 12.1.7.71423 uses Blizzard source `ff5f9e75`.
-- [Retail review and pending in-game checks](../update_reviews/wow_12_1_7.md) cover the changes since `15881d52`. Static and headless checks cannot establish taint safety.
-- ChatCopySghetti is new in 00.24.00; manual export awaits [in-game acceptance](../ToDo/retail_acceptance.md#2-chatcopysghetti).
+- [Retail compatibility](../retail_compatibility.md) owns the latest assessment, open issues and in-game checks, including ChatCopySghetti. `LsTweeks.toc` owns declared interfaces. Static and headless checks cannot establish taint safety.
 - Active API boundary: retail 12.x Secret Values affect Aura, tooltip, player-health, and Objective Tracker paths; never assume a value is readable from combat state or API provenance alone.
 - Managed Auras: WoW 12.1 migrated displays use Blizzard `AuraContainer`/`AuraButton` native bindings; detailed contracts remain in `### Key WoW APIs And Lessons`, `modules/aura_frames.md`, and `functions/tooltip.md`.
 - Treat compatibility notes as current hypotheses, not authority. Before changing a named high-risk path, read `### Key WoW APIs And Lessons` plus its matching module/function memory. Verify patch-sensitive claims against the refreshed Blizzard-generated docs/FrameXML and available in-game evidence; use generated annotations for types and signatures.

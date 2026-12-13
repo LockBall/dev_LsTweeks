@@ -24,6 +24,14 @@ function Assert-CandidateTree([string]$Repo, [string]$Tree) {
     }
 }
 
+function Get-WowAnnotationSources([string]$Branch) {
+    return [ordered]@{
+        generatorCommit = @{ Repo = 'Ketho/vscode-wow-api'; Branch = 'master' }
+        blizzardResourcesCommit = @{ Repo = 'Ketho/BlizzardInterfaceResources'; Branch = $Branch }
+        frameXmlCommit = @{ Repo = 'NumyAddon/FramexmlAnnotations'; Branch = $Branch }
+    }
+}
+
 function Test-WowInputsChanged([string]$Receipt, [string]$Wrapper, [string]$Branch) {
     $state = Get-Content -LiteralPath $Receipt -Raw | ConvertFrom-Json
     $root = Split-Path -Parent $Receipt
@@ -33,14 +41,12 @@ function Test-WowInputsChanged([string]$Receipt, [string]$Wrapper, [string]$Bran
         !(Test-Path -LiteralPath (Join-Path $state.corePath 'Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua')) -or
         !(Test-Path -LiteralPath $state.frameXmlPath)) { return $true }
     if ((Get-FileHash -LiteralPath $Wrapper).Hash -ne $state.wrapperHash) { return $true }
-    foreach ($ref in @(
-        @('Ketho/vscode-wow-api','master',$state.generatorCommit),
-        @('Ketho/BlizzardInterfaceResources',$Branch,$state.blizzardResourcesCommit),
-        @('NumyAddon/FramexmlAnnotations',$Branch,$state.frameXmlCommit)
-    )) {
-        $line = & git ls-remote --exit-code "https://github.com/$($ref[0]).git" "refs/heads/$($ref[1])"
-        if ($LASTEXITCODE) { throw "Cannot check annotation input $($ref[0])." }
-        if (($line -split '\s+')[0] -ne $ref[2]) { return $true }
+    $sources = Get-WowAnnotationSources $Branch
+    foreach ($key in $sources.Keys) {
+        $ref = $sources[$key]
+        $line = & git ls-remote --exit-code "https://github.com/$($ref.Repo).git" "refs/heads/$($ref.Branch)"
+        if ($LASTEXITCODE) { throw "Cannot check annotation input $($ref.Repo)." }
+        if (($line -split '\s+')[0] -ne $state.$key) { return $true }
     }
     return $false
 }
@@ -53,11 +59,87 @@ function Set-WowReviewTree([string]$Repo, [string]$Tree, [string]$Target) {
         Invoke-WowGit $Repo @('worktree','add','--detach',$Tree,$Target) | Out-Null
     }
 }
+
+function Get-ValidatedWowReference([string]$stage, [string]$Branch, [string]$Wrapper) {
+    $tree = Join-Path $stage $Branch
+    $sync = "sync-state-$Branch.json"
+    $receipt = "annotation-state-$Branch.json"
+    $generator = "ketho-$Branch"
+    $frames = "framexml-annotations-$Branch"
+    $components = @($generator,$frames,"blizzard-interface-resources-$Branch",$sync,$receipt)
+    foreach ($name in $components) {
+        Assert-WowCacheEntry (Join-Path $stage $name)
+    }
+    $source = Get-Content -LiteralPath (Join-Path $stage $sync) -Raw | ConvertFrom-Json
+    $ann = Get-Content -LiteralPath (Join-Path $stage $receipt) -Raw | ConvertFrom-Json
+    if ($source.schemaVersion -ne 2 -or $ann.schemaVersion -ne 2 -or
+        $source.sourceCommit -ne (Invoke-WowGit $tree @('rev-parse','HEAD')) -or
+        $source.sourceCommit -ne $ann.sourceCommit -or
+        $ann.corePath -ne (Join-Path $stage "$generator/Annotations/Core") -or
+        $ann.frameXmlPath -ne (Join-Path $stage $frames) -or
+        $ann.sourceInterfacePath -ne (Join-Path $tree 'Interface') -or
+        $ann.blizzardResourcesCommit -notmatch '^[0-9a-f]{40}$' -or
+        $source.channel -ne $Branch -or $ann.channel -ne $Branch -or
+        $ann.generatorCommit -ne (Invoke-WowGit (Join-Path $stage $generator) @('rev-parse','HEAD')) -or
+        $ann.frameXmlCommit -ne (Invoke-WowGit (Join-Path $stage $frames) @('rev-parse','HEAD')) -or
+        $ann.wrapperHash -ne (Get-FileHash -LiteralPath $Wrapper).Hash) {
+        throw 'Candidate changed or receipts disagree. Review the exact staged commit again.'
+    }
+    $version = [IO.File]::ReadAllText((Join-Path $tree 'version.txt')).Trim()
+    if ($source.sourceVersion -ne $version -or $version -notmatch '^\d+\.\d+\.\d+\.\d+$' -or $source.sourceInterface -ne (Convert-WowVersionToInterface $version)) {
+        throw 'Candidate build does not match the receipt.'
+    }
+    foreach ($file in 'Data/Enum.lua','Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua','Blizzard_APIDocumentationGenerated/CooldownViewerDocumentation.lua') {
+        if (!(Test-Path -LiteralPath (Join-Path $stage "$generator/Annotations/Core/$file") -PathType Leaf)) {
+            throw "Incomplete candidate annotations: $file"
+        }
+    }
+    return @{ source = $source; annotations = $ann; declared = $source.sourceInterface -in @(Get-TocInterfaces) }
+}
 #endregion SOURCE REVIEW
 
 #region PROMOTION
+function Restore-WowPromotion($backup, $moves, $newReceipt, $activeLink, $madeLink, $PinFile, $changedPin) {
+    if ($changedPin) { [IO.File]::Replace((Join-Path $backup 'prior-pins.json'),$PinFile,(Join-Path $backup 'rejected-pins.json')) }
+    if ($madeLink) { [IO.Directory]::Delete($activeLink) }
+    while ($moves.Count) {
+        $pair = $moves.Pop()
+        if ($pair[1] -eq $activeLink) { [IO.Directory]::Move($pair[0],$pair[1]) }
+        else { Move-Item -LiteralPath $pair[0] -Destination $pair[1] }
+    }
+    [IO.File]::Delete($newReceipt)
+    foreach ($file in 'pins.json','rejected-pins.json') { [IO.File]::Delete((Join-Path $backup $file)) }
+    [IO.Directory]::Delete($backup)
+}
+
+function Complete-WowPromotion($backup, $repo, $tree, $stage, $Branch) {
+    $generator = "ketho-$Branch"
+    $frames = "framexml-annotations-$Branch"
+    $sync = "sync-state-$Branch.json"
+    $receipt = "annotation-state-$Branch.json"
+    [IO.Directory]::Delete((Join-Path $backup 'candidate-link'))
+    Invoke-WowGit $repo @('worktree','remove',$tree) | Out-Null
+    # Reuse old generator checkouts on the next refresh. No second Blizzard tree remains.
+    foreach ($name in $generator,$frames,"blizzard-interface-resources-$Branch") {
+        $saved = Join-Path $backup $name
+        if (Test-Path -LiteralPath $saved) {
+            if ($name -eq $generator) {
+                $oldLink = Join-Path $saved 'wow-ui-source'
+                if (Test-Path -LiteralPath $oldLink) {
+                    if ((Get-Item -LiteralPath $oldLink -Force).LinkType -ne 'Junction') { throw 'Inspect old generator link.' }
+                    [IO.Directory]::Delete($oldLink)
+                }
+            }
+            Move-Item -LiteralPath $saved -Destination (Join-Path $stage $name)
+        }
+    }
+    [IO.File]::Delete((Join-Path $stage $receipt))
+    foreach ($name in $sync,$receipt,'prior-pins.json') { [IO.File]::Delete((Join-Path $backup $name)) }
+    [IO.Directory]::Delete($backup)
+}
+
 function Confirm-WowReference {
-    param([string]$Cache, [string]$Branch, [string]$Target, [string]$Wrapper, [string]$PinFile)
+    param([string]$Cache, [string]$Branch, [string]$Target, [string]$Wrapper, [string]$PinFile, $ReviewedInputs)
     $repo = Join-Path $Cache $Branch
     $stage = Join-Path $Cache "candidate-$Branch"
     $tree = Join-Path $stage $Branch
@@ -65,38 +147,24 @@ function Confirm-WowReference {
     $current = Invoke-WowGit $repo @('rev-parse','HEAD')
     $sync = "sync-state-$Branch.json"
     $receipt = "annotation-state-$Branch.json"
-    foreach ($name in $sync,$receipt) { Assert-WowCacheEntry (Join-Path $stage $name) }
-    $source = Get-Content -LiteralPath (Join-Path $stage $sync) -Raw | ConvertFrom-Json
-    $ann = Get-Content -LiteralPath (Join-Path $stage $receipt) -Raw | ConvertFrom-Json
+    $validated = Get-ValidatedWowReference $stage $Branch $Wrapper
+    $ann = $validated.annotations
+    if (!$validated.declared) { throw 'Candidate build does not match declared TOC interfaces.' }
+    if ($Target -notmatch '^[0-9a-f]{40}$' -or $Target -ne $ann.sourceCommit -or
+        $Target -ne (Invoke-WowGit $repo @('rev-parse',"origin/$Branch"))) {
+        throw 'Candidate changed. Review the exact staged commit again.'
+    }
+    Invoke-WowGit $repo @('merge-base','--is-ancestor',$current,$Target) | Out-Null
     $generator = "ketho-$Branch"
     $frames = "framexml-annotations-$Branch"
     $components = @($generator,$frames,"blizzard-interface-resources-$Branch",$sync,$receipt)
-    foreach ($name in $components) {
-        Assert-WowCacheEntry (Join-Path $Cache $name)
-        Assert-WowCacheEntry (Join-Path $stage $name)
-    }
-    if ($source.schemaVersion -ne 2 -or $ann.schemaVersion -ne 2 -or
-        $Target -notmatch '^[0-9a-f]{40}$' -or
-        $Target -ne (Invoke-WowGit $repo @('rev-parse',"origin/$Branch")) -or
-        $Target -ne (Invoke-WowGit $tree @('rev-parse','HEAD')) -or
-        $Target -ne $source.sourceCommit -or $Target -ne $ann.sourceCommit -or
-        $source.channel -ne $Branch -or $ann.channel -ne $Branch -or
-        $ann.generatorCommit -ne (Invoke-WowGit (Join-Path $stage $generator) @('rev-parse','HEAD')) -or
-        $ann.frameXmlCommit -ne (Invoke-WowGit (Join-Path $stage $frames) @('rev-parse','HEAD')) -or
-        $ann.wrapperHash -ne (Get-FileHash -LiteralPath $Wrapper).Hash) {
-        throw 'Candidate changed or receipts disagree. Review the exact staged commit again.'
-    }
-    Invoke-WowGit $repo @('merge-base','--is-ancestor',$current,$Target) | Out-Null
-    $version = [IO.File]::ReadAllText((Join-Path $tree 'version.txt')).Trim()
-    if ($source.sourceVersion -ne $version -or (Convert-WowVersionToInterface $version) -notin @(Get-TocInterfaces)) {
-        throw 'Candidate build does not match the receipt and declared TOC interfaces.'
-    }
-    foreach ($file in 'Data/Enum.lua','Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua') {
-        if (!(Test-Path -LiteralPath (Join-Path $stage "$generator/Annotations/Core/$file") -PathType Leaf)) {
-            throw "Incomplete candidate annotations: $file"
-        }
-    }
+    foreach ($name in $components) { Assert-WowCacheEntry (Join-Path $Cache $name) }
     if ($PinFile) {
+        foreach ($key in @('sourceCommit','wrapperHash') + @((Get-WowAnnotationSources $Branch).Keys)) {
+            if (!$ReviewedInputs.$key -or $ReviewedInputs.$key -ne $ann.$key) {
+                throw "Unreviewed candidate input: $key. Run the assessment again."
+            }
+        }
         Assert-WowCacheEntry $PinFile
         $pins = Get-Content -LiteralPath $PinFile -Raw | ConvertFrom-Json
         if ($pins.reviewed -ne $current) { throw 'Accepted source differs from the project checkpoint.' }
@@ -151,37 +219,10 @@ function Confirm-WowReference {
         }
         Invoke-WowGit $repo @('merge','--ff-only',$Target) | Out-Null
     } catch {
-        if ($changedPin) { [IO.File]::Replace((Join-Path $backup 'prior-pins.json'),$PinFile,(Join-Path $backup 'rejected-pins.json')) }
-        if ($madeLink) { [IO.Directory]::Delete($activeLink) }
-        while ($moves.Count) {
-            $pair = $moves.Pop()
-            if ($pair[1] -eq $activeLink) { [IO.Directory]::Move($pair[0],$pair[1]) }
-            else { Move-Item -LiteralPath $pair[0] -Destination $pair[1] }
-        }
-        [IO.File]::Delete($newReceipt)
-        foreach ($file in 'pins.json','rejected-pins.json') { [IO.File]::Delete((Join-Path $backup $file)) }
-        [IO.Directory]::Delete($backup)
+        Restore-WowPromotion $backup $moves $newReceipt $activeLink $madeLink $PinFile $changedPin
         throw "Promotion failed. Accepted entries restored. $_"
     }
-    [IO.Directory]::Delete((Join-Path $backup 'candidate-link'))
-    Invoke-WowGit $repo @('worktree','remove',$tree) | Out-Null
-    # Reuse old generator checkouts on the next refresh. No second Blizzard tree remains.
-    foreach ($name in $generator,$frames,"blizzard-interface-resources-$Branch") {
-        $saved = Join-Path $backup $name
-        if (Test-Path -LiteralPath $saved) {
-            if ($name -eq $generator) {
-                $oldLink = Join-Path $saved 'wow-ui-source'
-                if (Test-Path -LiteralPath $oldLink) {
-                    if ((Get-Item -LiteralPath $oldLink -Force).LinkType -ne 'Junction') { throw 'Inspect old generator link.' }
-                    [IO.Directory]::Delete($oldLink)
-                }
-            }
-            Move-Item -LiteralPath $saved -Destination (Join-Path $stage $name)
-        }
-    }
-    [IO.File]::Delete((Join-Path $stage $receipt))
-    foreach ($name in $sync,$receipt,'prior-pins.json') { [IO.File]::Delete((Join-Path $backup $name)) }
-    [IO.Directory]::Delete($backup)
+    Complete-WowPromotion $backup $repo $tree $stage $Branch
     Write-Output "Accepted $Branch reference $Target."
 }
 #endregion PROMOTION

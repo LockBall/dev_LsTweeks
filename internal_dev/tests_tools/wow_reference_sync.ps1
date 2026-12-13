@@ -5,6 +5,8 @@ param(
     [Parameter(Mandatory)][string]$Wrapper,
     [string]$TocPath,
     [string]$PinFile,
+    [switch]$ValidateOnly,
+    $ReviewedInputs,
     [hashtable]$AnnotationOptions = @{},
     [ValidateSet('live','ptr')][string]$Channel = 'live',
     [switch]$StatusOnly,
@@ -245,6 +247,7 @@ function Write-ReferenceStatus {
 
 #region SYNC
 # Keep the active checkout in place until acceptance.
+if ($ValidateOnly -and ($Accept -or $StatusOnly)) { throw 'Validation must run separately.' }
 if ($StatusOnly) {
     if ($Accept) { throw 'Choose either status or acceptance.' }
     Write-ReferenceStatus
@@ -255,7 +258,7 @@ if ($StatusOnly) {
 }
 foreach ($entry in $cacheRoot,$sourceRoot,$stage,$tree) { Assert-WowCacheEntry $entry }
 if (Test-Path -LiteralPath (Join-Path $stage 'promoting')) { throw "Inspect interrupted promotion in $stage/promoting." }
-if ($Accept -and !(Test-Path -LiteralPath $sourceRoot)) { throw 'No local reference to promote.' }
+if (($Accept -or $ValidateOnly) -and !(Test-Path -LiteralPath $sourceRoot)) { throw 'No local reference to promote.' }
 
 if (Test-Path -LiteralPath $sourceRoot) {
     if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot ".git"))) {
@@ -279,8 +282,17 @@ if (Test-Path -LiteralPath $sourceRoot) {
         throw "API source checkout has local changes; refusing to update: $sourceRoot"
     }
 
+    if ($ValidateOnly) {
+        $root = $cacheRoot
+        if (Test-Path -LiteralPath $tree) {
+            Assert-CandidateTree $sourceRoot $tree
+            $root = $stage
+        }
+        Get-ValidatedWowReference $root $Channel $Wrapper | ConvertTo-Json -Depth 5
+        exit 0
+    }
     if ($Accept) {
-        Confirm-WowReference $cacheRoot $Channel $Accept $wrapper $pinFile
+        Confirm-WowReference $cacheRoot $Channel $Accept $wrapper $pinFile $ReviewedInputs
         exit 0
     }
     $fetch = @('fetch','--no-tags')

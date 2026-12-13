@@ -27,7 +27,7 @@ Only the inner [LsTweeks/](LsTweeks/) folder belongs in the game's `Interface/Ad
 | Layer | What belongs here |
 | --- | --- |
 | `dev_foundation` (separate repository) | Shared guidelines, templates, reusable tools and their regression tests. Maintain reusable fixes here so other projects can adopt them. |
-| `dev_LsTweeks` (this repository) | [internal_dev/](internal_dev/) holds local copies of selected tools, project configuration, tests, [project memory](internal_dev/working_docs/proj_mem/), [patch reviews](internal_dev/working_docs/update_reviews/) and packaging scripts. [releases/](releases/) holds verified ZIPs and rollback versions. |
+| `dev_LsTweeks` (this repository) | [internal_dev/](internal_dev/) holds local copies of selected tools, project configuration, tests, [project memory](internal_dev/working_docs/proj_mem/), the [Retail compatibility tracker](internal_dev/working_docs/retail_compatibility.md) and packaging scripts. [releases/](releases/) holds verified ZIPs and rollback versions. |
 | [LsTweeks/](LsTweeks/) (installable addon) | Runtime code, required libraries and media, the TOC, [player guide](LsTweeks/ADDON_GUIDE.md), [changelog](LsTweeks/CHANGELOG.md), [license](LsTweeks/LICENSE), [credits](LsTweeks/sources.md) and required distribution records. |
 
 The local tools work without a foundation checkout. Git ignores the Blizzard API source and generated annotations under `internal_dev/tests_tools/.wow-api-source/` and disposable reports under `internal_dev/scratch/`. These stay on the development machine and outside the addon ZIP.
@@ -60,9 +60,9 @@ Run the assessment after a Retail patch or interface change. Also run it when a 
 .\internal_dev\check_wow_update.ps1
 ```
 
-1. **Read the results.** Open `summary.txt` in the timestamped folder printed at the end of the run. Use `changes.json` to inspect API and UI changes and possible addon callers. The assessment also checks version consistency, bundled libraries, foundation changes, release policies, Lua tests and LuaLS.
-2. **Review the findings.** Open the matching [patch review](internal_dev/working_docs/update_reviews/). The first run creates a draft for a new patch. Later runs preserve your notes. Record required fixes, deferred decisions and any checks that failed or could not run.
-3. **Decide what to change.** The assessment leaves addon code, compatibility declarations and version numbers untouched. After approving and applying changes, rerun affected checks and complete [in-game acceptance](internal_dev/working_docs/ToDo/retail_acceptance.md) before packaging.
+1. **Check the console** for API changes, possible addon callers, library versions, foundation changes, release policies and test results. The latest detailed comparison is in `internal_dev/scratch/retail_changes.json`.
+2. **Review [Retail compatibility](internal_dev/working_docs/retail_compatibility.md).** The assessment updates only the marked status block. Update existing findings or add a new ID for a distinct issue. Keep unresolved items across patches.
+3. **Decide what to change.** The assessment leaves addon code, compatibility declarations and version numbers untouched. After approval, apply fixes, rerun affected checks and record in-game results in the tracker.
 
 The check fetches updates into Git and tests a pending candidate separately. Your editor and normal API lookups keep using the active reference. Use `-Offline` to replay a completed refresh. Only after review, follow [Accepting a reference](internal_dev/working_docs/update_reviews/update_workflow.md#accepting-a-reference) to promote the exact candidate.
 
