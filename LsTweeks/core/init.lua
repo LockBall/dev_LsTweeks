@@ -69,9 +69,9 @@ addon.UPDATE_INTERVALS.skyriding_vigor_progress = 1 / 20
 addon.UPDATE_INTERVALS.skyriding_vigor_event_bucket = addon.UPDATE_INTERVALS.tenth_sec
 
 addon.FEATURE_MODULES = {
-    { key = "chat_copy_sghetti", label = "ChatCopySghetti" },
     { key = "audio_volumes", label = "Audio Volumes" },
     { key = "aura_frames", label = "Buffs & Debuffs" },
+    { key = "chat_copy_sghetti", label = "ChatCopySghetti" },
     { key = "objectives", label = "Objectives" },
     { key = "player_frame", label = "Player Frame" },
     { key = "skyriding_vigor", label = "Skyriding Vigor" },

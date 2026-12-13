@@ -776,6 +776,8 @@ GameFontNormalSmall = CreateFont("GameFontNormalSmall")
 GameFontNormalSmall:SetFont("Fonts\\FRIZQT__.TTF", 10, "")
 NumberFontNormal = CreateFont("NumberFontNormal")
 NumberFontNormal:SetFont("Fonts\\ARIALN.TTF", 14, "OUTLINE")
+ChatFontNormal = CreateFont("ChatFontNormal")
+ChatFontNormal:SetFont("Fonts\\ARIALN.TTF", 14, "")
 
 UIParent = CreateFrame("Frame", "UIParent")
 UIParent:SetSize(1920, 1080)

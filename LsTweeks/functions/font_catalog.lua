@@ -59,6 +59,7 @@ end
 -- "Game Default" is semantic: different text roles use different Blizzard fonts.
 local GAME_DEFAULT_FONT_OBJECTS = {
     body = "GameFontNormal",
+    chat = "ChatFontNormal",
     timer = "GameFontNormalSmall",
     stack = "NumberFontNormal",
 }

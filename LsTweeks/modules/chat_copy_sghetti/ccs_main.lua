@@ -24,19 +24,6 @@ end
 --#endregion EXPORT ACTION ====================================================
 
 --#region CHAT COPY ICONS ======================================================
-local function draw_copy_icon(button)
-    -- Original two-page silhouette constructed from plain colored regions.
-    for index = 1, 2 do
-        local x, y = index == 1 and 6 or 10, index == 1 and -4 or -8
-        for _, edge in ipairs({ {0, 0, 9, 1}, {0, -12, 9, 1}, {0, 0, 1, 13}, {8, 0, 1, 13} }) do
-            local region = button:CreateTexture(nil, "OVERLAY")
-            region:SetColorTexture(1, 0.82, 0, 1)
-            region:SetSize(edge[3], edge[4])
-            region:SetPoint("TOPLEFT", button, "TOPLEFT", x + edge[1], y + edge[2])
-        end
-    end
-end
-
 function M.refresh_buttons()
     if not addon.is_module_enabled(M.MODULE_KEY) then return end
     if InCombatLockdown() then return end -- Creation/placement waits for regen.
@@ -46,11 +33,8 @@ function M.refresh_buttons()
         if frame and frame ~= ChatFrame2 then
             local button = M.buttons[frame]
             if not button then
-                button = addon.CreateTextButton(frame, "", function() M.open_export(frame) end, {
-                    width = 26, height = 26, fit_to_text = false,
-                })
+                button = M.create_copy_button(frame, function() M.open_export(frame) end)
                 button:SetPoint("BOTTOMRIGHT", frame, "TOPLEFT", -4, 4)
-                draw_copy_icon(button)
                 addon.AttachTooltip(button, "ChatCopySghetti", "Export this chat window for manual copying.")
                 M.buttons[frame] = button
             end
@@ -62,6 +46,7 @@ end
 
 --#region MODULE LIFECYCLE ====================================================
 local function stop_runtime()
+    M.close_font_picker()
     loader:UnregisterEvent("PLAYER_REGEN_DISABLED")
     loader:UnregisterEvent("PLAYER_REGEN_ENABLED")
     if M.popup then M.popup:Hide() end

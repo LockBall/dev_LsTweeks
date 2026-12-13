@@ -8,9 +8,11 @@ Track issues across builds. Keep each finding’s ID and first affected build wh
 - [Required changes](#required-changes)
 - [Pending in-game verification](#pending-in-game-verification)
   - [1. Gameplay](#1-gameplay)
-  - [2. ChatCopySghetti](#2-chatcopysghetti)
 - [Deferred decisions](#deferred-decisions)
 - [Resolved](#resolved)
+- [Completed Verification](#completed-verification)
+  - [1. Gameplay results](#1-gameplay-results)
+  - [2. ChatCopySghetti](#2-chatcopysghetti)
 
 
 ## Current status
@@ -33,7 +35,7 @@ No confirmed runtime fixes are outstanding. Move confirmed findings here with th
 
 
 ## Pending in-game verification
-Record failures under the relevant finding ID. Reopen affected checks when a change invalidates their evidence. Archive error exports through the [error workflow](proj_mem/code_map.md#fast-commands).
+Record failures under the relevant finding ID. Move finished checks to [Completed Verification](#completed-verification) with their original IDs. Move them back here if a change invalidates their results. Archive error exports through the [error workflow](proj_mem/code_map.md#fast-commands).
 
 ### 1. Gameplay
 - [ ] **a** Fresh reload with script errors enabled. Confirm the interface declared by the candidate with `/dump (select(4, GetBuildInfo()))`, current candidate addon version against the TOC, and `/lst status`. Report a differing client build before claiming acceptance.
@@ -42,16 +44,6 @@ Record failures under the relevant finding ID. Reopen affected checks when a cha
 - [ ] **d** Player Frame: portrait combat text suppression, low-health visibility, OOC delay/fade, combat re-entry during fade, and module disable/restore.
 - [ ] **e** Objectives: auto-collapse/manual expand, section counts, background, border and overlay order during combat and after tracker updates, position, combat-deferred settings, and scenario/world-event updates. Exercise tracker expand/collapse and subsequent objective progress; confirm no delayed Scenario secret-value errors. Existing visibility-only layout gaps are a known limitation, not a new acceptance criterion.
 - [ ] **f** Vigor: mounted flight, charge spend/recharge, full-charge fade, landing, ridealong, and race state. Audio: replacement previews, Original restoration, enabled situations, and module disable restoration.
-- [ ] **g** After normal combat/gameplay, check world-map POIs, world quests, and other widget-bearing tooltips for delayed contamination. Keep the default tooltip route; the separate native tooltip experiment is not needed for this compatibility update.
-- [ ] **h** Minimap launcher — open settings, drag the icon, toggle visibility and reload. Check saved placement and visibility.
-
-
-### 2. ChatCopySghetti
-- [ ] **a** Reload, confirm the candidate version and `/lst status ChatCopySghetti`. Check the sidebar page, shared controls/reset, and Settings Module Enabler at representative UI scales. Test with ChatCopyPaste disabled first to avoid overlapping buttons. Compare it separately if needed.
-- [ ] **b** Copy from the main tab, another tab, an undocked tab, and a newly opened whisper window. Confirm only the chosen retained history is exported, the exact line cap, chronological order, empty history, and one combined skipped-line total, including history/output limits and unreadable lines. Combat log is deliberately unsupported.
-- [ ] **c** Confirm channel/message colors and inline item/player colors match chat inside the copy interface, including text after colored links and the next message. Paste into an external editor: long visually wrapped text, intentional multiline/blank lines, Unicode, colored messages, item/player links, textures/atlases, timestamps, and localized plural text. Compare actual LF/encoded newline behavior and bracket toggle. Report residual markup rather than adding ad hoc replacements.
-- [ ] **d** Test Select All/manual selection, Ctrl+C, scrolling a large export, Escape/Close, popup dragging, bottom-right resizing/reflow, repeated exports, reset, reload, and disable/re-enable. Confirm size/position survive close and reload, stay reachable after screen/UI-scale changes, and reset to the default centered layout. Closed/disabled exports must clear their text; no stale focus or invisible hitbox may remain.
-- [ ] **e** Enter combat with export open. Confirm popup cleanup, blocked new exports, no protected-action errors, and correct resume after combat. Exercise unreadable/private-name history without inspecting or reconstructing restricted values.
 
 
 ## Deferred decisions
@@ -60,5 +52,98 @@ Record failures under the relevant finding ID. Reopen affected checks when a cha
 
 
 ## Resolved
+- **R7 · ChatCopySghetti inline colors.** Checks 2c 1–5 and 2c 19 passed, including repeated RareScanner alerts. The exporter separates consecutive colors even when a message has no RGB values. The tested build was not recorded.
 - **R5 · 12.1.5.70575 · Interface 120105.** The addon did not use the removed AuraButton aliases or changed removal arguments. Keep combat verification under R1.
 - **R6 · 12.1.7.71423 · Interface 120107.** Both chat window hooks and `GetMessageInfo` remained available. The indirect `C_PlayerInfo.GetName` match was unrelated. No Lua migration was required. Runtime checks remain open above.
+
+
+## Completed Verification
+### 1. Gameplay results
+<details>
+<summary>Show 2 completed checks (1g–1h)</summary>
+
+- [x] **g** World-map POIs, world quests and other widget tooltips — no delayed tooltip issues reported over an extended period of normal play. Exact build, addon version and individual tooltip coverage were not recorded. Keep the default tooltip route.
+- [x] **h** Minimap launcher — opening settings, dragging, visibility and saved placement after reload passed per user report. Tested build and addon version were not supplied.
+
+</details>
+
+
+### 2. ChatCopySghetti
+<details>
+<summary>Show 65 completed checks and test commands</summary>
+
+- **a** Startup and settings. Start with ChatCopyPaste disabled so its button stays out of the way. Compare separately if needed.
+  - [x] **1.** Run `/reload` and confirm the expected LsTweeks version loaded.
+  - [x] **2.** Run `/lst status ChatCopySghetti` and confirm the module is enabled.
+  - [x] **3.** Click ChatCopySghetti in the sidebar and confirm its settings page opens.
+  - [x] **4.** Compare the example with the button beside chat. The gold icon, border and background should match.
+  - [x] **5.** Check that the instructions fit above the controls without overlapping them.
+  - [x] **6.** Toggle Keep Link Brackets and confirm the checkbox changes state.
+  - [x] **7.** Move the Recent Lines slider and confirm the displayed number updates.
+  - [x] **8.** Change Popup BG and confirm the open copy window updates.
+  - [x] **9.** Reset the module and confirm the settings controls show their defaults.
+  - [x] **10.** Use Settings Module Enabler to disable ChatCopySghetti. Confirm its settings lock.
+  - [x] **11.** Re-enable ChatCopySghetti and confirm its settings unlock.
+- **b** Chat tabs and history
+  - [x] **1.** Copy from General.
+  - [x] **2.** Copy from Loot.
+  - [x] **3.** Copy from an undocked tab.
+  - [x] **4.** Confirm the copy button is hidden on the Combat Log tab.
+  - [x] **5.** Copy from a newly opened whisper window.
+  - [x] **6.** Confirm the export contains only messages from the selected tab.
+  - [x] **7.** Check that messages appear oldest to newest.
+  - [x] **8.** Set Recent Lines to 25. On a tab with more than 25 short, readable messages, confirm only the newest 25 appear.
+  - [x] **9.** Copy from an empty tab and confirm the popup shows no text from a previous export.
+  - [x] **10.** Check that the popup shows one skipped-line total for messages excluded by the history limit, output size limit or unreadable text. See 2f for automated coverage of unreadable text.
+- **c** Text and colors
+  - **Compare the copy window with chat**
+    - [x] **1.** Check that messages match their channel colors.
+    - [x] **2.** Check that linked items keep their colors.
+    - [x] **3.** Check that linked player names keep their colors.
+    - [x] **4.** Check that text after a link returns to the message color.
+    - [x] **5.** Check that the next message starts in its own color.
+  - **Paste into a plain text editor** such as Notepad. Report any visible formatting codes.
+    - [x] **6.** A long message that wrapped in chat pastes as one line. Turn off word wrap in the editor to check.
+    - [x] **7.** Intentional line breaks stay in place.
+    - [x] **8.** Intentional blank lines stay blank.
+    - [x] **9.** Run `/run print("Café, naïve, señor, Straße, Æsir — 50% ± 2°")`. Confirm the pasted text matches `Café, naïve, señor, Straße, Æsir — 50% ± 2°` exactly.
+    - [x] **10.** Colored messages paste without visible color codes.
+    - [x] **11.** Item links paste as readable item names.
+    - [x] **12.** Player links paste as readable player names.
+    - [x] **13.** Inline icons disappear without leaving image codes behind. Repeat with `/run local p=string.char(124); print("Before "..p.."TInterface\\Icons\\INV_Misc_QuestionMark:16"..p.."t After")`.
+    - [x] **14.** Compare timestamps in chat and pasted text. Note any differences.
+    - [x] **16.** Confirmed in-game that a WoW `|n` line break pastes as two separate lines. Repeat with `/run print("First line"..string.char(124).."nSecond line")`.
+  - **Try the same link twice** and reopen the copy window after changing the setting.
+    - [x] **17.** With Keep Link Brackets on, the pasted link name includes square brackets.
+    - [x] **18.** With Keep Link Brackets off, the pasted link name has no square brackets.
+  - **Compare repeated alerts with chat**
+    - [x] **19.** Compare several RareScanner lines. Check the timestamp, green label, linked name and white “found!” on each line.
+- **d** Copy window. Closing the window or disabling the module must clear the exported text.
+  - [x] **1.** Click Select All and confirm the entire export is highlighted.
+  - [x] **2.** Drag to select part of a message.
+  - [x] **3.** Press Ctrl+C and paste into an editor. Only the selected text should appear.
+  - [x] **4.** Scroll through a large export from the first line to the last.
+  - [x] **5.** Press Escape to close the copy window.
+  - [x] **6.** Reopen it and close it with the X.
+  - [x] **7.** After closing, confirm typing no longer goes to the copy window.
+  - [x] **8.** Click a control behind the closed window to check for an invisible hitbox.
+  - [x] **9.** Drag the window to a new position.
+  - [x] **10.** Resize it using the bottom-right grip.
+  - [x] **11.** Confirm text wraps to fit the new width.
+  - [x] **12.** Close and reopen. Confirm the window kept its size and position.
+  - [x] **13.** Run `/reload` and reopen. Confirm the size and position still match.
+  - [x] **15.** Change screen resolution and confirm the window stays reachable.
+  - [x] **16.** Export from another tab repeatedly. Each export should replace the previous text.
+  - [x] **17.** Disable the module with the window open. Confirm it closes.
+  - [x] **18.** Confirm the disabled window captures neither keystrokes nor clicks.
+  - [x] **19.** Re-enable the module and verify a fresh export works without old text.
+  - [x] **20.** Reset the module and reopen the window. Confirm the default size and centered position.
+- [x] **e** Combat checks passed. The open copy window closed without errors, new exports were blocked during combat and copying worked again afterward.
+- [x] **f** Automated tests passed for secret text, unreadable history and private-name markup. Restricted lines were skipped and counted. No in-game reproduction was confirmed. Revisit if normal play reveals an export error or unexpected disclosure.
+- [x] **g** Popup Font worked in-game with no issues reported.
+- [x] **h** Verify Cancel restores the previous font.
+- [x] **i** Save a font change and confirm it survives `/reload`.
+- [x] **j** Reset Popup Font and save. Confirm the default chat font returns at size 14.
+- [x] **k** Preview a different font and size with the copy window open. Confirm text reflows and chat colors stay intact.
+
+</details>

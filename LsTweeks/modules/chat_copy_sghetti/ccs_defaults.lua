@@ -12,6 +12,7 @@ M.WINDOW_MINIMUM = { width = 600, height = 300 }
 M.defaults = { chat_copy_sghetti = {
     keep_brackets = true,
     max_messages = 250,
+    popup_font = { key = "game_default", size = 14, bold = false, outline = false },
     background_color = { r = 0.08, g = 0.08, b = 0.08, a = 1 },
     window = { width = 720, height = 460, x = 0, y = 0 },
 } }

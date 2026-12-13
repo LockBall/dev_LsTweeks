@@ -119,7 +119,8 @@ Aura Frames, Audio Volumes, Objectives, and Skyriding Vigor reset panels include
 - Click the two-page copy icon just outside a regular chat window's top-left corner to open its copy popup.
 - Select text in the export window and press **Ctrl+C**. **Select All** selects the full export; **Escape** or the top-right **X** dismisses it and clears the text.
 - Drag the popup to move it and drag its bottom-right grip to resize it. Size and position are remembered across reloads; module reset restores the default centered layout.
-- Use the top-left gear to open this module's settings. Configure Recent Lines, Keep Link Brackets, and Popup BG color/transparency. Copy icons follow module enablement. The copy window preserves chat colors and intentional line breaks while removing inline artwork; Ctrl+C copies the selected text.
+- Use the top-left gear to open this module's settings. Configure Recent Lines, Keep Link Brackets, and Popup BG color/transparency. Copy icons follow module enablement. The copy window preserves chat colors and intentional line breaks while removing inline artwork.
+- Choose **Popup Font** to change the copy window’s typeface, size, outline and bold weight where available. Keep the copy window open to preview changes. **Save** keeps them, **Cancel** undoes them and **Reset** previews the default chat font at size 14. Your chat tabs and their colors stay unchanged.
 - The button beside the X minimizes the popup to its title bar and restores it without losing the displayed text. New exports reopen the expanded window.
 - Exports retained readable chat lines. All skipped lines are counted together, including lines excluded by the recent-line or output-size limit. A line means one stored chat entry, regardless of visual wrapping. The combat log, combat-time export, and chat messaging lockdown are excluded. Chat history is not saved.
 

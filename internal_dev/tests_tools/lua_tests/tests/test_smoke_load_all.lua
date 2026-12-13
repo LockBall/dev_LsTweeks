@@ -29,6 +29,14 @@ h.test("all TOC files load without error", function()
     end
 end)
 
+h.test("Module Enabler lists modules alphabetically by display label", function()
+    local modules = h.addon.FEATURE_MODULES
+    for i = 2, #modules do
+        local previous, current = modules[i - 1].label, modules[i].label
+        h.ok(previous:lower() < current:lower(), current .. " is out of order after " .. previous)
+    end
+end)
+
 h.test("boot fires ADDON_LOADED and PLAYER_ENTERING_WORLD cleanly", function()
     h.boot({})
     h.ok(Ls_Tweeks_DB.modules, "module flags table created")

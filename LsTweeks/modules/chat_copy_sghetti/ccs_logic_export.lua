@@ -20,16 +20,44 @@ function M.normalize_text(text, keep_brackets)
     return (stripped:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("|n", "\n"))
 end
 
-local function apply_message_color(text, r, g, b)
+local function message_color(r, g, b)
     -- RGB metadata is external and can be unavailable independently of the text.
     if issecretvalue(r) or issecretvalue(g) or issecretvalue(b)
         or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then
-        return text
+        return nil
     end
-    local code = GenerateTextColorCode({ r = max(0, min(1, r)), g = max(0, min(1, g)), b = max(0, min(1, b)) })
-    -- Inline link/name colors end at their reset; resume the chat message's color.
-    local body = text:gsub("|r", "|r|c" .. code)
-    return WrapTextInColorCode(body, code)
+    return GenerateTextColorCode({ r = max(0, min(1, r)), g = max(0, min(1, g)), b = max(0, min(1, b)) })
+end
+
+local function apply_message_color(text, r, g, b)
+    local code = message_color(r, g, b)
+    if not text:find("|", 1, true) then
+        return code and WrapTextInColorCode(text, code) or text
+    end
+    -- Chat permits consecutive color changes without resets, even without RGB.
+    -- Give each visible edit-box run one color and close it before the next.
+    local base = code and "|c" .. code
+    local color, start, parts = base, 1, {}
+    local function emit(stop)
+        if stop <= start then return end
+        local span = text:sub(start, stop - 1)
+        parts[#parts + 1] = color and color .. span .. "|r" or span
+    end
+    -- Match doubled pipes as a pair so escaped color codes remain literal.
+    for pos, token in text:gmatch("()|([|cr])") do
+        if token == "r" then
+            emit(pos)
+            color, start = base, pos + 2
+        elseif token == "c" then
+            local markup = text:match("^|c%x%x%x%x%x%x%x%x", pos) or text:match("^|cn[%w_]+:", pos)
+            if markup then
+                emit(pos)
+                color, start = markup, pos + #markup
+            end
+        end
+    end
+    emit(#text + 1)
+    return concat(parts)
 end
 
 function M.collect_snapshot(frame, options)

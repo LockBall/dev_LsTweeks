@@ -43,6 +43,14 @@ end
 --#endregion WINDOW GEOMETRY ===================================================
 
 --#region EXPORT WINDOW =======================================================
+local function apply_popup_font()
+    if not M.popup then return end
+    local font = M.get_db().popup_font
+    addon.ApplySelectedFont(M.popup.edit, {
+        role = "chat", key = font.key, size = font.size, bold = font.bold, outline = font.outline,
+    })
+end
+
 function M.apply_popup_background()
     -- The popup is lazy; changing settings must not create an export window.
     if not M.popup then return end
@@ -164,6 +172,7 @@ function M.show_export(text, report)
     if not M.popup then M.popup = create_export_window() end
     M.popup:SetMinimized(false)
     M.apply_popup_background()
+    apply_popup_font()
     restore_window_geometry(M.popup)
     M.popup:Show()
     M.popup.edit:SetText(text)
@@ -176,6 +185,38 @@ end
 --#endregion EXPORT WINDOW ====================================================
 
 --#region SETTINGS ============================================================
+function M.create_copy_button(parent, on_click)
+    local host = addon.CreateTextButton(parent, "", on_click, {
+        width = 26, height = 26, fit_to_text = false,
+    })
+    -- Original two-page silhouette constructed from plain colored regions.
+    for index = 1, 2 do
+        local x, y = index == 1 and 6 or 10, index == 1 and -4 or -8
+        for _, edge in ipairs({ {0, 0, 9, 1}, {0, -12, 9, 1}, {0, 0, 1, 13}, {8, 0, 1, 13} }) do
+            local region = host:CreateTexture(nil, "OVERLAY")
+            region:SetColorTexture(1, 0.82, 0, 1)
+            region:SetSize(edge[3], edge[4])
+            region:SetPoint("TOPLEFT", host, "TOPLEFT", x + edge[1], y + edge[2])
+        end
+    end
+    return host
+end
+
+local function font_binding(key)
+    return {
+        get = function() return M.get_db().popup_font[key] end,
+        set = function(value) M.get_db().popup_font[key] = value end,
+        get_default = function() return M.defaults.chat_copy_sghetti.popup_font[key] end,
+    }
+end
+
+function M.close_font_picker()
+    local picker = addon.GetFontOptionsPopup()
+    if picker and picker.active and picker.active == M.controls.popup_font then
+        addon.CloseFontOptionsPopup(false)
+    end
+end
+
 function M.sync_controls()
     local db, controls = M.get_db(), M.controls
     -- Settings are lazy; callbacks exist only after their page is constructed.
@@ -183,8 +224,10 @@ function M.sync_controls()
         controls.keep_brackets:SetCheckedSilently(db.keep_brackets)
         controls.max_messages:SetValueSilently(db.max_messages)
         controls.background_color:SetValue(db.background_color)
+        controls.popup_font:Refresh()
     end
     M.apply_popup_background()
+    apply_popup_font()
 end
 
 function M.build_options_panel(parent)
@@ -192,39 +235,59 @@ function M.build_options_panel(parent)
     local slider_size = addon.SLIDER_WITH_BOX_SIZE
     local section_gap = addon.CONTROL_STACK_SPACING.section
     local grid = addon.CreateSettingsGrid(parent, {
-        column_count = 2,
+        column_count = 3,
         col_width = slider_size.width,
         col_gap = slider_size.width + 18,
         col_offset = 20,
-        col_align = { "left", "left" },
+        col_align = { "left", "left", "left" },
         row_start = -20,
-        row_heights = { 24 + section_gap, slider_size.height + section_gap, 180 },
+        row_heights = { 48 + section_gap, 24 + section_gap, slider_size.height + section_gap, 180 },
         row_gap = section_gap,
         offsets = { default = 0 },
-        content_rows = 3,
+        content_rows = 4,
         separator_left = 20,
         separator_right_pad = 20,
         separator_stretch = true,
-        row_separators = { 1, 2 },
+        row_separators = { 1, 2, 3 },
     })
+    local example = M.create_copy_button(parent)
+    example:EnableMouse(false)
+    grid:place_at(example, 1, 1)
+    local help = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    help:SetPoint("TOPLEFT", example, "TOPRIGHT", 8, 0)
+    help:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -20, grid.row_start)
+    help:SetJustifyH("LEFT")
+    help:SetText("Click this icon just outside the top-left corner of your chat window.\nIn the popup, select text or click Select All, then press Ctrl+C.")
+
     local brackets, bracket_checkbox = addon.CreateCheckbox(parent, "Keep Link Brackets", db.keep_brackets, function(value)
         db.keep_brackets = value
     end)
     M.controls.keep_brackets = brackets
-    grid:place_at(brackets, 1, 1)
+    grid:place_at(brackets, 2, 1)
     addon.AttachTooltipToTargets("Helps distinguish linked items, spells, or player names from ordinary chat text.", brackets, bracket_checkbox)
     local range = M.MESSAGE_RANGE
     local slider = addon.CreateSliderWithBox(addon_name .. "ChatCopySghettiMessages", parent,
         "Recent Lines", range.min, range.max, range.step, db, "max_messages", M.defaults.chat_copy_sghetti)
     addon.AttachTooltip(slider, "Recent Lines", "Counts stored chat lines, not visual word wrapping. Lines excluded for any reason, including this limit, count as skipped lines.")
     M.controls.max_messages = slider
-    grid:place_at(slider, 2, 1)
+    grid:place_at(slider, 3, 1)
     local background = addon.CreateColorPicker(parent, db, "background_color", true,
         "Popup BG", M.defaults.chat_copy_sghetti, M.apply_popup_background)
     M.controls.background_color = background
-    grid:place_at(background, 2, 2)
+    grid:place_at(background, 3, 2)
     addon.AttachTooltip(background, "Popup BG", "Tints the popup background and adjusts its transparency. Chat text colors are preserved.")
-    local reset = addon.CreateModuleReset(parent, db, M.defaults.chat_copy_sghetti, { after_reset = M.on_reset_complete })
-    grid:place_at(reset, 3, 1)
+    local picker = addon.CreateFontPicker(parent, {
+        label = "Popup Font", width = slider_size.width, role = "chat",
+        font = font_binding("key"), size = font_binding("size"),
+        bold = font_binding("bold"), outline = font_binding("outline"),
+        on_preview = apply_popup_font,
+    })
+    M.controls.popup_font = picker
+    grid:place_at(picker, 3, 3)
+    addon.AttachTooltip(picker, "Popup Font", "Change the copy window text without changing chat or link colors.")
+    local reset = addon.CreateModuleReset(parent, db, M.defaults.chat_copy_sghetti, {
+        before_reset = M.close_font_picker, after_reset = M.on_reset_complete,
+    })
+    grid:place_at(reset, 4, 1)
 end
 --#endregion SETTINGS =========================================================

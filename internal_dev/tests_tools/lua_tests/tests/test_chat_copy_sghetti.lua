@@ -51,7 +51,42 @@ h.test("channel color surrounds a message and resumes after inline colors", func
     local frame = history({ "guild |cffa335ee[Item]|r tail" })
     function frame:GetMessageInfo() return "guild |cffa335ee[Item]|r tail", 0, 1, 0 end
     local text = M.collect_snapshot(frame, options)
-    h.eq(text, "|cff00ff00guild |cffa335ee[Item]|r|cff00ff00 tail|r")
+    h.eq(text, "|cff00ff00guild |r|cffa335ee[Item]|r|cff00ff00 tail|r")
+end)
+
+h.test("a class-colored whisper name has its own color run inside the brackets", function()
+    local frame = history({ "whisper" })
+    function frame:GetMessageInfo()
+        return "15:55 |Hplayer:Test|h[|cff00ff99Test|r]|h whispers: hi", 1, 0, 1
+    end
+    h.eq(M.collect_snapshot(frame, options),
+        "|cffff00ff15:55 [|r|cff00ff99Test|r|cffff00ff] whispers: hi|r")
+end)
+
+h.test("multiple inline colors end before the next color and escaped pipes stay literal", function()
+    local frame = history({ "alert" })
+    function frame:GetMessageInfo()
+        return "|cff00ff00[Alert]|r: |cffffffff[Cache]|r found! ||c ||r", 1, 1, 0
+    end
+    h.eq(M.collect_snapshot(frame, options),
+        "|cff00ff00[Alert]|r|cffffff00: |r|cffffffff[Cache]|r|cffffff00 found! ||c ||r|r")
+end)
+
+h.test("addon alerts without RGB separate consecutive colors and close the last run", function()
+    local alert = "|cFFFCD6CD[12:30] |cFF00FF00[Alert]: |cFFFFFFFF|cFFDDDDDD|Haddon:Test:1|h[Cache]|h|r found!"
+    local frame = history({ alert, "|cFF00FF00[Alert]: |cFFFFFFFFDone", "ordinary" })
+    h.eq(M.collect_snapshot(frame, options),
+        "|cFFFCD6CD[12:30] |r|cFF00FF00[Alert]: |r|cFFDDDDDD[Cache]|r found!\n" ..
+        "|cFF00FF00[Alert]: |r|cFFFFFFFFDone|r\nordinary")
+end)
+
+h.test("adjacent colors produce no empty runs and restore readable message RGB", function()
+    local frame = history({ "alert" })
+    function frame:GetMessageInfo()
+        return "|cff00ff00[Alert]: |cffffffff|cffaaaaaa[Cache]|r found!", 1, 1, 1
+    end
+    h.eq(M.collect_snapshot(frame, options),
+        "|cff00ff00[Alert]: |r|cffaaaaaa[Cache]|r|cffffffff found!|r")
 end)
 
 h.test("separate message colors cannot bleed into following messages", function()
@@ -67,6 +102,14 @@ h.test("secret color metadata is not inspected or converted", function()
     local frame = history({ "readable" })
     function frame:GetMessageInfo() return "readable", { __lstweeks_test_secret_value = true }, 1, 0 end
     h.eq(M.collect_snapshot(frame, options), "readable")
+end)
+
+h.test("unreadable RGB still allows named colors and literal pipes to render independently", function()
+    local frame = history({ "alert" })
+    function frame:GetMessageInfo()
+        return "||cffffffff |cnGREEN_FONT_COLOR:Ready|cffffffff!", { __lstweeks_test_secret_value = true }, 1, 0
+    end
+    h.eq(M.collect_snapshot(frame, options), "||cffffffff |cnGREEN_FONT_COLOR:Ready|r|cffffffff!|r")
 end)
 
 h.test("empty and wholly unreadable history have no separators", function()
@@ -98,6 +141,16 @@ h.test("unreadable count is rejected before arithmetic", function()
     h.eq(report.unavailable, true)
 end)
 
+h.test("font settings do not create a copy window", function()
+    M.build_options_panel(CreateFrame("Frame", nil, UIParent))
+    M.controls.popup_font:Click()
+    local picker = h.addon.GetFontOptionsPopup()
+    h.eq(picker.color:IsShown(), false)
+    picker.reset:Click()
+    picker.cancel:Click()
+    h.eq(M.popup, nil)
+end)
+
 h.test("export lazily builds popup and close releases text", function()
     local frame = history({ "hello" })
     M.open_export(frame)
@@ -105,6 +158,41 @@ h.test("export lazily builds popup and close releases text", function()
     h.eq(M.popup.edit:GetText(), "hello")
     M.popup:Hide()
     h.eq(M.popup.edit:GetText(), "")
+end)
+
+h.test("popup font previews, cancels, saves and resets without rewriting chat", function()
+    local frame = history({ "hello" })
+    M.open_export(frame)
+    local edit = M.popup.edit
+    local launcher = M.controls.popup_font
+    local picker = h.addon.GetFontOptionsPopup()
+    local path, size = edit:GetFont()
+    h.eq(path, ChatFontNormal:GetFont())
+    h.eq(size, 14)
+    launcher:Click()
+    launcher:SetValue("source_code_pro")
+    picker.size.slider:GetScript("OnValueChanged")(picker.size.slider, 16.5)
+    picker.outline.checkbox:SetChecked(true)
+    picker.outline.checkbox:Click()
+    local family, height, flags = edit:GetFont()
+    h.eq(family, h.addon.GetFontDefinition("source_code_pro").path)
+    h.eq(height, 16.5)
+    h.eq(flags, "OUTLINE")
+    h.eq(edit:GetText(), "hello")
+    picker.cancel:Click()
+    h.eq(edit:GetFont(), path)
+    h.eq(M.get_db().popup_font.size, 14)
+    launcher:Click()
+    launcher:SetValue("morpheus")
+    picker.save:Click()
+    M.popup:Hide()
+    M.open_export(frame)
+    h.eq(edit:GetFont(), h.addon.GetFontDefinition("morpheus").path)
+    launcher:Click()
+    picker.reset:Click()
+    picker.save:Click()
+    h.eq(edit:GetFont(), path)
+    M.popup:Hide()
 end)
 
 h.test("lockdown blocks collection and combat clears open text", function()
@@ -135,6 +223,35 @@ h.test("disable stops events and hides copy buttons", function()
     end
     h.addon.set_module_enabled(M.MODULE_KEY, true)
     h.ok(M.buttons[frame]:IsShown())
+end)
+
+h.test("settings show the copy icon and instructions without opening an export", function()
+    local panel = CreateFrame("Frame", nil, UIParent)
+    local popup = M.popup
+    M.build_options_panel(panel)
+    local found = false
+    for _, label in ipairs({ panel:GetRegions() }) do
+        local instructions
+        if label:GetObjectType() == "FontString" then
+            ---@cast label FontString
+            instructions = label:GetText()
+        end
+        if instructions and instructions:find("Ctrl+C", 1, true) then
+            h.ok(instructions:find("top-left", 1, true))
+            local _, child = label:GetPoint()
+            h.eq(child:GetObjectType(), "Button")
+            ---@cast child Button
+            h.eq(rawget(child, "__template"), "UIPanelButtonTemplate")
+            h.eq(child:GetWidth(), 26)
+            h.eq(child:GetHeight(), 26)
+            h.eq(select("#", child:GetRegions()), 8)
+            h.eq(child:IsMouseEnabled(), false)
+            h.eq(child:GetScript("OnClick"), nil)
+            found = true
+        end
+    end
+    h.ok(found)
+    h.eq(M.popup, popup)
 end)
 
 h.test("settings use shared factories and reset resynchronizes them", function()
